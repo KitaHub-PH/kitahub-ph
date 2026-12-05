@@ -18,52 +18,54 @@
       --border: rgba(255, 255, 255, 0.09);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
-    .container { max-width: 1080px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 14px; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061018; font-weight: 800; padding: 8px 12px; border-radius: 10px; font-size: 0.9rem;
+      color: #061018; font-weight: 800; padding: 7px 11px; border-radius: 10px; font-size: 0.88rem;
     }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
     }
     .tab-btn.active { background: var(--accent); color: #052e16; border-color: transparent; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
     .ad-slot {
       background: var(--surface-2); border: 1px dashed rgba(56, 189, 248, 0.35);
-      border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 0.84rem; margin-bottom: 14px;
+      border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 0.82rem; margin-bottom: 14px;
+      overflow: hidden;
     }
-    .stat-val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; color: var(--accent-2); }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--accent-2); }
     .panel { display: none; }
     .panel.active { display: block; }
-    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .row:last-child { border-bottom: none; }
-    button.action {
-      background: var(--accent-2); color: #051423; border: none; padding: 9px 14px;
-      border-radius: 9px; font-weight: 700; cursor: pointer;
+    button.action, a.tg-btn {
+      background: var(--accent-2); color: #051423; border: none; padding: 8px 13px;
+      border-radius: 9px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.85rem;
     }
     button.action.green { background: var(--accent); color: #052e16; }
     button.action.warn { background: var(--warn); color: #1c1202; }
     button.action.danger { background: var(--danger); color: #fff; }
     button.action.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.action.sm { padding: 5px 9px; font-size: 0.78rem; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     input, select {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 9px; width: 100%; margin-top: 4px;
+      padding: 9px 11px; border-radius: 9px; width: 100%; margin-top: 4px;
     }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
-    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--surface-2); color: var(--accent-2); }
+    label { display: block; font-size: 0.83rem; color: var(--muted); margin-top: 10px; }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--surface-2); color: var(--accent-2); }
     .pill.warn { color: var(--warn); }
     .pill.danger { color: var(--danger); }
     .toast {
@@ -73,20 +75,21 @@
     }
     .progress-wrap { background: var(--surface-2); border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px; }
     .progress-bar { background: linear-gradient(90deg, var(--accent), var(--accent-2)); height: 100%; width: 0%; transition: width 0.25s; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 620px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.8rem; }
-    .auth-box { max-width: 460px; margin: 24px auto; }
+    th { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+    .auth-box { max-width: 460px; margin: 22px auto; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">
-        <span class="brand-badge">KitaHub PH v2.6</span>
+        <span class="brand-badge">KitaHub PH v2.8</span>
         <div>
-          <h1 style="font-size:1.15rem;">KitaHub PH</h1>
-          <p class="muted">Free-to-join task &amp; micro-earning portal • No cash-in / no recharge required</p>
+          <h1 style="font-size:1.12rem;">KitaHub PH</h1>
+          <p class="muted">Free-to-join task &amp; micro-earning portal • No cash-in / no recharge</p>
         </div>
       </div>
       <div id="headerControls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
@@ -107,7 +110,7 @@
           <p class="muted" style="margin-bottom:8px;">Sign in using your registered 11-digit PH mobile number.</p>
           <label>Registered Mobile Number (SIM)</label>
           <input id="loginSim" type="text" placeholder="09XXXXXXXXX" required />
-          <label>Password / PIN</label>
+          <label>Password</label>
           <input id="loginPass" type="password" placeholder="Enter your password" required />
           <button type="submit" class="action green" style="width:100%; margin-top:14px;">Login to KitaHub PH</button>
         </form>
@@ -121,6 +124,8 @@
           <input id="regSim" type="text" placeholder="09XXXXXXXXX" required />
           <label>Create Password (min. 4 characters)</label>
           <input id="regPass" type="password" placeholder="Create password" required />
+          <label>Confirm Password</label>
+          <input id="regConfirmPass" type="password" placeholder="Re-enter your password" required />
           <label>Referral Code (Optional)</label>
           <input id="regRef" type="text" placeholder="e.g. KH-XXXXX" />
           <button type="submit" class="action green" style="width:100%; margin-top:14px;">Register Free Account</button>
@@ -130,10 +135,9 @@
 
     <!-- APP VIEW (LOGGED IN) -->
     <div id="appView" style="display:none;">
-      <!-- PASSIVE TOP AD BANNER SLOT -->
       <div class="ad-slot" id="topAdSlot">
-        <strong>[Sponsor Display Banner Slot — 728x90 / Responsive]</strong><br/>
-        Paste your Adsterra or Monetag banner script inside <code>#topAdSlot</code> when approved.
+        <strong>[Top Sponsor Banner — 728x90 / 320x50]</strong><br/>
+        Replace this text inside <code>#topAdSlot</code> with your Adsterra / Monetag banner script.
       </div>
 
       <div class="tabs">
@@ -141,7 +145,7 @@
         <button class="tab-btn" data-tab="tasks">Tasks &amp; Check-In (8)</button>
         <button class="tab-btn" data-tab="referrals">Referrals</button>
         <button class="tab-btn" data-tab="cashout">Cashout</button>
-        <button class="tab-btn" data-tab="rules">Rules &amp; FAQ</button>
+        <button class="tab-btn" data-tab="rules">Rules &amp; Community</button>
         <button class="tab-btn" data-tab="admin">Admin Panel</button>
       </div>
 
@@ -171,13 +175,18 @@
         </div>
 
         <div class="card">
-          <h2 style="font-size:1rem; margin-bottom:6px;">Member Quick Overview</h2>
-          <p class="muted">
-            • <strong>Registered SIM &amp; Wallet:</strong> <span id="overviewSim">09XXXXXXXXX</span> (Locked 1:1)<br/>
-            • <strong>Daily Limit:</strong> Up to ₱8.00 (800 pts) per day across 1x daily check-in and 8 timed sponsor tasks.<br/>
-            • <strong>Cashout Requirement:</strong> ₱100.00 minimum payout + ₱20.00 retaining balance (₱120.00 total balance required).<br/>
-            • <strong>Payout Schedule:</strong> Submissions open Monday, 7:00 AM – 10:00 AM (PHT), followed by a 48-hour audit hold.
-          </p>
+          <div class="row">
+            <div>
+              <h2 style="font-size:1rem; margin-bottom:4px;">Member Quick Overview &amp; Official Channel</h2>
+              <p class="muted">
+                • <strong>Registered SIM &amp; Wallet:</strong> <span id="overviewSim">09XXXXXXXXX</span> (Locked 1:1)<br/>
+                • <strong>Daily Limit:</strong> Up to ₱8.00 (800 pts) per day across 1x daily check-in and 8 timed sponsor tasks.<br/>
+                • <strong>Cashout Requirement:</strong> ₱100.00 minimum payout + ₱20.00 retaining balance (₱120.00 total balance required).<br/>
+                • <strong>Payout Schedule:</strong> Monday, 7:00 AM – 10:00 AM (PHT), followed by a 48-hour audit hold.
+              </p>
+            </div>
+            <a id="dashTgLink" class="tg-btn" href="https://t.me/" target="_blank" rel="noopener">Join Official Telegram</a>
+          </div>
         </div>
       </section>
 
@@ -196,8 +205,8 @@
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <div>
-              <h2 style="font-size:1rem;">8 Daily Sponsor Tasks (With Timer &amp; Interval)</h2>
-              <p class="muted">Each task requires a 15-second sponsor visit + cooldown interval before the next task.</p>
+              <h2 style="font-size:1rem;">8 Daily Sponsor Tasks (15s Timer + Interval)</h2>
+              <p class="muted">Click a task to open the sponsor page, wait 15 seconds, then wait for the cooldown interval before the next task.</p>
             </div>
             <span id="cooldownPill" class="pill">Ready for Next Task</span>
           </div>
@@ -219,18 +228,7 @@
 
         <div class="card">
           <h2 style="font-size:1rem; margin-bottom:8px;">Invited Accounts Progress</h2>
-          <div class="row">
-            <div style="flex:1; min-width:200px;">
-              <label style="margin-top:0;">Simulate / Log Invited SIM Label</label>
-              <input id="simInviteName" type="text" placeholder="e.g. 0917XXXXXXX" />
-            </div>
-            <div style="flex:1; min-width:160px;">
-              <label style="margin-top:0;">Pure Task Earned (₱)</label>
-              <input id="simInviteTaskPhp" type="number" min="0" step="1" value="50" />
-            </div>
-            <button class="action" onclick="simulateReferralProgress()">Add / Update Invited User</button>
-          </div>
-          <div id="referralList" style="margin-top:10px;"></div>
+          <div id="referralList"></div>
         </div>
       </section>
 
@@ -255,71 +253,132 @@
         </div>
 
         <div class="card">
-          <h2 style="font-size:1rem; margin-bottom:8px;">Cashout Requests</h2>
+          <h2 style="font-size:1rem; margin-bottom:8px;">My Cashout Requests</h2>
           <div id="cashoutHistory"></div>
         </div>
       </section>
 
-      <!-- RULES & FAQ -->
+      <!-- RULES & COMMUNITY -->
       <section id="rules" class="panel">
         <div class="card">
-          <h2 style="font-size:1rem; margin-bottom:8px;">Account &amp; Payout Rules</h2>
-          <ul style="padding-left:18px; color:var(--muted); font-size:0.92rem;">
+          <h2 style="font-size:1rem; margin-bottom:8px;">Account, Anti-Cheat &amp; Payout Rules</h2>
+          <ul style="padding-left:18px; color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
             <li><strong>Free Access Only:</strong> No deposit, recharge, or upfront fee is ever required.</li>
-            <li><strong>One-to-One Binding:</strong> 1 SIM = 1 Account = 1 GCash/Maya wallet. Duplicate or farm accounts may be penalized.</li>
-            <li><strong>Daily Cap &amp; Check-In:</strong> Maximum ₱8.00 (800 pts) per day across 1x check-in and 8 timed tasks.</li>
+            <li><strong>One-to-One Binding:</strong> 1 SIM = 1 Account = 1 GCash/Maya wallet. Duplicate or farm accounts will be banned.</li>
+            <li><strong>Daily Cap &amp; Check-In:</strong> Maximum ₱8.00 (800 pts) per day across 1x check-in and 8 timed sponsor tasks.</li>
             <li><strong>Referral Unlock:</strong> ₱0.00 sign-up reward; unlocks only after the invited SIM reaches ₱50.00 in pure task earnings.</li>
             <li><strong>Cashout Buffer &amp; Schedule:</strong> ₱100.00 minimum withdrawal requires ₱120.00 balance (₱20.00 retained). Open Mondays 7:00 AM – 10:00 AM (PHT) with a 48-hour audit hold.</li>
             <li><strong>Moderation Policy:</strong> Rule violations follow a Warning to Permanent Ban workflow.</li>
           </ul>
+          <a id="rulesTgLink" class="tg-btn" href="https://t.me/" target="_blank" rel="noopener">Open Official Telegram Channel</a>
         </div>
       </section>
 
       <!-- ADMIN PANEL -->
       <section id="admin" class="panel">
-        <div class="card">
-          <h2 style="font-size:1rem;">Admin Controls &amp; Ad Config</h2>
-          <div class="grid" style="margin-top:8px;">
-            <div>
-              <label>Check-In Min Points</label>
-              <input id="cfgCheckinMin" type="number" min="1" max="100" value="20" />
-            </div>
-            <div>
-              <label>Check-In Max Points</label>
-              <input id="cfgCheckinMax" type="number" min="1" max="200" value="40" />
-            </div>
-            <div>
-              <label>Interval Between Tasks (Seconds)</label>
-              <input id="cfgCooldownSec" type="number" min="0" max="300" value="15" />
-            </div>
-            <div>
-              <label>Force Monday Window Open (Test Mode)</label>
-              <select id="cfgForceWindow">
-                <option value="auto">Auto (Monday 7:00 AM – 10:00 AM PHT)</option>
-                <option value="open">Force Open (Testing)</option>
-                <option value="closed">Force Closed (Testing)</option>
-              </select>
-            </div>
-          </div>
-          <label>Sponsor Direct Link URL (Adsterra / Monetag SmartLink)</label>
-          <input id="cfgDirectLink" type="text" placeholder="https://your-ad-network-direct-link.com/..." />
-          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="action" onclick="saveAdminSettings()">Save Settings</button>
-            <button class="action warn" onclick="issueWarning()">Issue Warning (+1)</button>
-            <button class="action danger" onclick="permanentBan()">Permanent Ban</button>
-          </div>
+        <div id="adminLockBox" class="card" style="max-width:420px; margin:0 auto 14px;">
+          <h2 style="font-size:1rem; margin-bottom:4px;">Admin Verification</h2>
+          <p class="muted" style="margin-bottom:8px;">Enter Admin PIN to view all members, daily earnings, and payout audit queue (Default: <code>1234</code>).</p>
+          <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" />
+          <button class="action green" style="width:100%; margin-top:10px;" onclick="unlockAdmin()">Unlock Admin Panel</button>
         </div>
 
-        <div class="card">
-          <h2 style="font-size:1rem; margin-bottom:8px;">Admin Audit Queue (48-Hour Hold)</h2>
-          <div id="adminQueue"></div>
+        <div id="adminContent" style="display:none;">
+          <div class="grid">
+            <div class="card">
+              <div class="muted">Total Registered Members</div>
+              <div id="admTotalMembers" class="stat-val">0</div>
+            </div>
+            <div class="card">
+              <div class="muted">Total Earned Today (All Members)</div>
+              <div id="admTotalTodayPhp" class="stat-val">₱0.00</div>
+            </div>
+            <div class="card">
+              <div class="muted">Total Wallet Liability</div>
+              <div id="admTotalLiabilityPhp" class="stat-val">₱0.00</div>
+            </div>
+            <div class="card">
+              <div class="muted">Pending Cashouts (48h Hold)</div>
+              <div id="admPendingCashouts" class="stat-val" style="color:var(--warn);">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <div>
+                <h2 style="font-size:1rem;">Registered Members &amp; Daily Earnings</h2>
+                <p class="muted" id="cloudStatusText">Mode: Local Browser (Connect Supabase Cloud below for multi-device sync)</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="action sm" onclick="syncFromCloud(true)">Sync Cloud Now</button>
+                <button class="action ghost sm" onclick="exportMembersCsv()">Export CSV</button>
+                <button class="action danger sm" onclick="lockAdmin()">Lock Admin</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="adminMembersTable"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:1rem;">Ad Network, Telegram &amp; Cloud Sync Settings</h2>
+            <div class="grid" style="margin-top:8px;">
+              <div>
+                <label>Check-In Min Points</label>
+                <input id="cfgCheckinMin" type="number" min="1" max="100" value="20" />
+              </div>
+              <div>
+                <label>Check-In Max Points</label>
+                <input id="cfgCheckinMax" type="number" min="1" max="200" value="40" />
+              </div>
+              <div>
+                <label>Cooldown Interval Between Tasks (Sec)</label>
+                <input id="cfgCooldownSec" type="number" min="0" max="300" value="15" />
+              </div>
+              <div>
+                <label>Admin PIN</label>
+                <input id="cfgAdminPin" type="text" placeholder="1234" />
+              </div>
+              <div>
+                <label>Cashout Window Mode</label>
+                <select id="cfgForceWindow">
+                  <option value="auto">Auto (Monday 7:00 AM – 10:00 AM PHT)</option>
+                  <option value="open">Force Open (Testing)</option>
+                  <option value="closed">Force Closed (Testing)</option>
+                </select>
+              </div>
+              <div>
+                <label>Official Telegram Channel URL</label>
+                <input id="cfgTelegramUrl" type="text" placeholder="https://t.me/KitaHubPH" />
+              </div>
+            </div>
+            <label>Sponsor Direct Link / SmartLink URL (Opens on all 8 Tasks — Adsterra / Monetag)</label>
+            <input id="cfgDirectLink" type="text" placeholder="https://your-ad-network-direct-link.com/..." />
+
+            <div class="grid" style="margin-top:8px;">
+              <div>
+                <label>Supabase Project URL (Optional Cloud Sync)</label>
+                <input id="cfgSupabaseUrl" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+              </div>
+              <div>
+                <label>Supabase Anon Public Key (Optional Cloud Sync)</label>
+                <input id="cfgSupabaseKey" type="text" placeholder="eyJhbGciOi..." />
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <button class="action green" onclick="saveAdminSettings()">Save All Settings</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:1rem; margin-bottom:8px;">All Members Cashout Audit Queue (48-Hour Hold)</h2>
+            <div id="adminQueue"></div>
+          </div>
         </div>
       </section>
 
-      <!-- PASSIVE BOTTOM AD BANNER SLOT -->
       <div class="ad-slot" id="bottomAdSlot">
-        <strong>[Sponsor Footer Banner Slot — 320x50 / Mobile Sticky]</strong><br/>
-        Paste your secondary ad network banner code here.
+        <strong>[Bottom Sponsor Banner — 320x50 / Mobile Footer]</strong><br/>
+        Replace this text inside <code>#bottomAdSlot</code> with your secondary Adsterra / Monetag banner script.
       </div>
     </div>
   </div>
@@ -327,7 +386,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_KEY = "kitahub_ph_v26_db";
+    const DB_KEY = "kitahub_ph_v28_db";
+    const CLOUD_DOC_ID = "kitahub_ph_main_state";
     const DAILY_CAP_PTS = 800; // ₱8.00
     const MILESTONE_PTS = 5000; // ₱50.00 pure task
     const INVITED_BONUS_PTS = 300; // ₱3.00
@@ -350,6 +410,8 @@
     let activeTimerTaskId = null;
     let activeTimerLeft = 0;
     let timerHandle = null;
+    let adminUnlocked = false;
+    let cloudSyncBusy = false;
 
     function getPhtNow() {
       const now = new Date();
@@ -364,12 +426,17 @@
     function defaultDb() {
       return {
         currentSim: null,
+        updatedAt: 0,
         settings: {
           checkinMinPts: 20,
           checkinMaxPts: 40,
           cooldownSec: 15,
+          adminPin: "1234",
           forceWindow: "auto",
-          directLink: ""
+          telegramUrl: "https://t.me/",
+          directLink: "",
+          supabaseUrl: "",
+          supabaseKey: ""
         },
         users: {}
       };
@@ -389,14 +456,87 @@
 
     let db = loadDb();
 
-    function saveDb() {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-      render();
+    function hasCloudConfig() {
+      return Boolean((db.settings.supabaseUrl || "").trim() && (db.settings.supabaseKey || "").trim());
     }
 
-    function getCurrentUser() {
-      if (!db.currentSim || !db.users[db.currentSim]) return null;
-      const user = db.users[db.currentSim];
+    function cloudHeaders() {
+      const key = db.settings.supabaseKey.trim();
+      return {
+        "Content-Type": "application/json",
+        "apikey": key,
+        "Authorization": "Bearer " + key
+      };
+    }
+
+    function cloudBaseEndpoint() {
+      return db.settings.supabaseUrl.trim().replace(/\/+$/, "") + "/rest/v1/kitahub_state";
+    }
+
+    async function pushCloudState() {
+      if (!hasCloudConfig() || cloudSyncBusy) return;
+      cloudSyncBusy = true;
+      try {
+        db.updatedAt = Date.now();
+        const payload = [{ id: CLOUD_DOC_ID, state: db, updated_at: new Date().toISOString() }];
+        await fetch(cloudBaseEndpoint() + "?on_conflict=id", {
+          method: "POST",
+          headers: { ...cloudHeaders(), "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        // Keep local data intact if offline or network blocked
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      if (!hasCloudConfig()) {
+        if (showMsg) showToast("Set Supabase URL & Anon Key in Admin settings first.");
+        return;
+      }
+      cloudSyncBusy = true;
+      try {
+        const url = cloudBaseEndpoint() + `?id=eq.${encodeURIComponent(CLOUD_DOC_ID)}&select=state`;
+        const res = await fetch(url, { headers: cloudHeaders() });
+        if (!res.ok) throw new Error("Cloud fetch failed");
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length && rows[0].state) {
+          const remote = rows[0].state;
+          if ((remote.updatedAt || 0) >= (db.updatedAt || 0)) {
+            const keepSim = db.currentSim;
+            db = {
+              ...defaultDb(),
+              ...remote,
+              settings: { ...defaultDb().settings, ...(remote.settings || {}) },
+              currentSim: keepSim || remote.currentSim || null
+            };
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            render();
+          }
+          if (showMsg) showToast("Synced latest members & earnings from cloud.");
+        } else if (showMsg) {
+          showToast("No cloud record yet; saving current state to cloud...");
+          await pushCloudState();
+        }
+      } catch {
+        if (showMsg) showToast("Cloud sync error. Check Supabase table & keys.");
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    function saveDb(skipCloud = false) {
+      db.updatedAt = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      render();
+      if (!skipCloud && hasCloudConfig()) {
+        pushCloudState();
+      }
+    }
+
+    function normalizeUserDay(user) {
       const today = getPhtDateStr();
       if (user.lastActiveDate !== today) {
         user.dailyEarnedPts = 0;
@@ -404,6 +544,11 @@
         user.lastActiveDate = today;
       }
       return user;
+    }
+
+    function getCurrentUser() {
+      if (!db.currentSim || !db.users[db.currentSim]) return null;
+      return normalizeUserDay(db.users[db.currentSim]);
     }
 
     function showToast(msg) {
@@ -426,11 +571,14 @@
       document.getElementById("showRegBtn").classList.toggle("active", !isLogin);
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
+      if (hasCloudConfig()) await syncFromCloud(false);
+
       const name = document.getElementById("regName").value.trim();
       const sim = document.getElementById("regSim").value.trim();
       const pass = document.getElementById("regPass").value;
+      const confirmPass = document.getElementById("regConfirmPass").value;
       const refUsed = document.getElementById("regRef").value.trim().toUpperCase();
 
       if (!/^09\d{9}$/.test(sim)) {
@@ -441,17 +589,24 @@
         showToast("Password must be at least 4 characters.");
         return;
       }
+      if (pass !== confirmPass) {
+        showToast("Password and Confirm Password do not match.");
+        return;
+      }
       if (db.users[sim]) {
         showToast("This SIM number is already registered (1 SIM = 1 Account).");
         return;
       }
+
+      const inviter = Object.values(db.users).find(u => u.refCode === refUsed && u.sim !== sim);
 
       db.users[sim] = {
         name,
         sim,
         pass,
         refCode: "KH-" + sim.slice(-4) + Math.random().toString(36).substring(2, 4).toUpperCase(),
-        referredBy: refUsed || "",
+        referredBySim: inviter ? inviter.sim : "",
+        referralUnlocked: false,
         points: 0,
         pureTaskPoints: 0,
         dailyEarnedPts: 0,
@@ -461,7 +616,6 @@
         nextTaskAvailableAt: 0,
         warnings: 0,
         banned: false,
-        referrals: [],
         cashouts: []
       };
 
@@ -470,8 +624,10 @@
       showToast(`Welcome ${name}! Account created and logged in.`);
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      if (hasCloudConfig()) await syncFromCloud(false);
+
       const sim = document.getElementById("loginSim").value.trim();
       const pass = document.getElementById("loginPass").value;
       const user = db.users[sim];
@@ -489,9 +645,29 @@
     function logoutUser() {
       clearInterval(timerHandle);
       activeTimerTaskId = null;
+      adminUnlocked = false;
       db.currentSim = null;
-      saveDb();
+      saveDb(true);
       showToast("You have logged out.");
+    }
+
+    async function unlockAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === (db.settings.adminPin || "1234")) {
+        adminUnlocked = true;
+        document.getElementById("adminPinInput").value = "";
+        render();
+        if (hasCloudConfig()) await syncFromCloud(false);
+        showToast("Admin Panel unlocked.");
+      } else {
+        showToast("Incorrect Admin PIN.");
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      render();
+      showToast("Admin Panel locked.");
     }
 
     function isCashoutWindowOpen() {
@@ -499,6 +675,19 @@
       if (db.settings.forceWindow === "closed") return false;
       const pht = getPhtNow();
       return pht.getDay() === 1 && pht.getHours() >= 7 && pht.getHours() < 10;
+    }
+
+    function checkReferralUnlock(user) {
+      if (!user.referredBySim || user.referralUnlocked) return;
+      if (user.pureTaskPoints >= MILESTONE_PTS && !user.banned) {
+        user.referralUnlocked = true;
+        user.points += INVITED_BONUS_PTS;
+        const inviter = db.users[user.referredBySim];
+        if (inviter && !inviter.banned) {
+          inviter.points += INVITER_BONUS_PTS;
+        }
+        showToast("₱50.00 pure task milestone reached! +₱3.00 referral bonus unlocked.");
+      }
     }
 
     function awardPoints(user, pts, isPureTask) {
@@ -516,6 +705,7 @@
       user.dailyEarnedPts += granted;
       if (isPureTask) {
         user.pureTaskPoints += granted;
+        checkReferralUnlock(user);
       }
       return granted;
     }
@@ -591,36 +781,6 @@
       }, 1000);
     }
 
-    function simulateReferralProgress() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const name = (document.getElementById("simInviteName").value || "").trim() || `0917000000${user.referrals.length + 1}`;
-      const phpVal = Math.max(0, Number(document.getElementById("simInviteTaskPhp").value) || 0);
-      const purePts = Math.round(phpVal * 100);
-      const existing = user.referrals.find(r => r.name.toLowerCase() === name.toLowerCase());
-      let unlockedNow = false;
-
-      if (existing) {
-        existing.pureTaskPts = purePts;
-        if (!existing.rewarded && purePts >= MILESTONE_PTS) {
-          existing.rewarded = true;
-          unlockedNow = true;
-        }
-      } else {
-        const rewarded = purePts >= MILESTONE_PTS;
-        user.referrals.push({ name, pureTaskPts: purePts, rewarded });
-        if (rewarded) unlockedNow = true;
-      }
-
-      if (unlockedNow && !user.banned) {
-        user.points += INVITER_BONUS_PTS;
-        showToast(`Referral milestone reached! +${INVITER_BONUS_PTS} pts (₱5.00) bonus added.`);
-      } else {
-        showToast(`Updated ${name}: ${fmtPhpFromPts(purePts)} pure task earnings.`);
-      }
-      saveDb();
-    }
-
     function submitCashout() {
       const user = getCurrentUser();
       if (!user) return;
@@ -648,7 +808,8 @@
       user.points -= amountPhp * 100;
       user.cashouts.unshift({
         id: "CO-" + Date.now().toString().slice(-6),
-        wallet: user.sim,
+        sim: user.sim,
+        name: user.name,
         amountPhp,
         status: "48h Audit Hold",
         createdAt: getPhtNow().toLocaleString("en-PH", { timeZone: "Asia/Manila" })
@@ -657,45 +818,89 @@
       showToast(`Cashout of ₱${amountPhp.toFixed(2)} submitted to ${user.sim} (48h audit hold).`);
     }
 
-    function setCashoutStatus(id, nextStatus) {
-      const user = getCurrentUser();
-      if (!user) return;
-      const item = user.cashouts.find(c => c.id === id);
+    function setCashoutStatus(sim, id, nextStatus) {
+      const target = db.users[sim];
+      if (!target) return;
+      const item = target.cashouts.find(c => c.id === id);
       if (!item) return;
+      if (nextStatus === "Rejected" && item.status !== "Rejected") {
+        target.points += item.amountPhp * 100;
+      }
       item.status = nextStatus;
       saveDb();
-      showToast(`${id} marked as ${nextStatus}.`);
+      showToast(`${id} (${sim}) marked as ${nextStatus}.`);
+    }
+
+    function adminWarnUser(sim) {
+      const target = db.users[sim];
+      if (!target || target.banned) return;
+      target.warnings += 1;
+      if (target.warnings >= 2) {
+        target.banned = true;
+        showToast(`${target.name} (${sim}) reached 2 warnings: Permanent Ban.`);
+      } else {
+        showToast(`Warning ${target.warnings}/2 issued to ${target.name} (${sim}).`);
+      }
+      saveDb();
+    }
+
+    function adminToggleBan(sim) {
+      const target = db.users[sim];
+      if (!target) return;
+      target.banned = !target.banned;
+      if (!target.banned) target.warnings = 0;
+      saveDb();
+      showToast(`${target.name} (${sim}) is now ${target.banned ? "BANNED" : "ACTIVE"}.`);
+    }
+
+    function adminResetDaily(sim) {
+      const target = db.users[sim];
+      if (!target) return;
+      target.dailyEarnedPts = 0;
+      target.completedTasksToday = [];
+      target.lastCheckinDate = "";
+      target.nextTaskAvailableAt = 0;
+      saveDb();
+      showToast(`Reset daily cap and tasks for ${target.name} (${sim}).`);
+    }
+
+    function exportMembersCsv() {
+      const rows = [["Name", "SIM", "Today_PHP", "Total_Balance_PHP", "Pure_Task_PHP", "Warnings", "Status"]];
+      Object.values(db.users).forEach(u => {
+        normalizeUserDay(u);
+        const status = u.banned ? "BANNED" : u.warnings > 0 ? "WARNING" : "GOOD";
+        rows.push([
+          `"${u.name.replace(/"/g, '""')}"`,
+          u.sim,
+          (u.dailyEarnedPts / 100).toFixed(2),
+          (u.points / 100).toFixed(2),
+          (u.pureTaskPoints / 100).toFixed(2),
+          u.warnings,
+          status
+        ]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kitahub-members-${getPhtDateStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function saveAdminSettings() {
       db.settings.checkinMinPts = Math.max(1, Number(document.getElementById("cfgCheckinMin").value) || 20);
       db.settings.checkinMaxPts = Math.max(db.settings.checkinMinPts, Number(document.getElementById("cfgCheckinMax").value) || 40);
       db.settings.cooldownSec = Math.max(0, Number(document.getElementById("cfgCooldownSec").value) || 0);
+      db.settings.adminPin = (document.getElementById("cfgAdminPin").value || "1234").trim();
       db.settings.forceWindow = document.getElementById("cfgForceWindow").value;
+      db.settings.telegramUrl = (document.getElementById("cfgTelegramUrl").value || "https://t.me/").trim();
       db.settings.directLink = document.getElementById("cfgDirectLink").value.trim();
+      db.settings.supabaseUrl = document.getElementById("cfgSupabaseUrl").value.trim();
+      db.settings.supabaseKey = document.getElementById("cfgSupabaseKey").value.trim();
       saveDb();
-      showToast("Admin & ad settings saved.");
-    }
-
-    function issueWarning() {
-      const user = getCurrentUser();
-      if (!user || user.banned) return;
-      user.warnings += 1;
-      if (user.warnings >= 2) {
-        user.banned = true;
-        showToast("2nd warning reached: Account permanently banned.");
-      } else {
-        showToast(`Warning ${user.warnings} issued.`);
-      }
-      saveDb();
-    }
-
-    function permanentBan() {
-      const user = getCurrentUser();
-      if (!user) return;
-      user.banned = true;
-      saveDb();
-      showToast("Account set to Permanent Ban.");
+      showToast("All settings saved.");
     }
 
     function render() {
@@ -717,6 +922,10 @@
         <span class="pill">${user.name} • ${user.sim}</span>
         <button class="action ghost" onclick="logoutUser()">Logout</button>
       `;
+
+      const tgUrl = db.settings.telegramUrl || "https://t.me/";
+      document.getElementById("dashTgLink").href = tgUrl;
+      document.getElementById("rulesTgLink").href = tgUrl;
 
       const balPhp = user.points / 100;
       document.getElementById("statBalance").textContent = "₱" + balPhp.toFixed(2);
@@ -773,18 +982,20 @@
       document.getElementById("myRefCode").value = user.refCode;
       document.getElementById("walletInput").value = user.sim;
 
+      const invitedUsers = Object.values(db.users).filter(u => u.referredBySim === user.sim);
       const refList = document.getElementById("referralList");
-      if (!user.referrals.length) {
-        refList.innerHTML = `<p class="muted">No invited users logged yet.</p>`;
+      if (!invitedUsers.length) {
+        refList.innerHTML = `<p class="muted">No invited SIM accounts registered using your code yet.</p>`;
       } else {
-        refList.innerHTML = `<table><thead><tr><th>Invited SIM</th><th>Pure Task</th><th>Status</th></tr></thead><tbody>` +
-          user.referrals.map(r => `
+        refList.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Invited Member</th><th>SIM</th><th>Pure Task</th><th>Status</th></tr></thead><tbody>` +
+          invitedUsers.map(r => `
             <tr>
               <td>${r.name}</td>
-              <td>${fmtPhpFromPts(r.pureTaskPts)} / ₱50.00</td>
-              <td><span class="pill ${r.rewarded ? "" : "warn"}">${r.rewarded ? "Unlocked (+₱5 / +₱3)" : "In Progress"}</span></td>
+              <td>${r.sim}</td>
+              <td>${fmtPhpFromPts(r.pureTaskPoints)} / ₱50.00</td>
+              <td><span class="pill ${r.referralUnlocked ? "" : "warn"}">${r.referralUnlocked ? "Unlocked (+₱5 / +₱3)" : "In Progress"}</span></td>
             </tr>
-          `).join("") + `</tbody></table>`;
+          `).join("") + `</tbody></table></div>`;
       }
 
       const winOpen = isCashoutWindowOpen();
@@ -796,40 +1007,90 @@
       if (!user.cashouts.length) {
         histEl.innerHTML = `<p class="muted">No cashout requests yet.</p>`;
       } else {
-        histEl.innerHTML = `<table><thead><tr><th>ID</th><th>Wallet</th><th>Amount</th><th>Status</th><th>Date (PHT)</th></tr></thead><tbody>` +
+        histEl.innerHTML = `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Wallet</th><th>Amount</th><th>Status</th><th>Date (PHT)</th></tr></thead><tbody>` +
           user.cashouts.map(c => `
             <tr>
               <td>${c.id}</td>
-              <td>${c.wallet}</td>
+              <td>${c.sim}</td>
               <td>₱${c.amountPhp.toFixed(2)}</td>
               <td><span class="pill ${c.status === "Approved" ? "" : c.status === "Rejected" ? "danger" : "warn"}">${c.status}</span></td>
               <td class="muted">${c.createdAt}</td>
             </tr>
-          `).join("") + `</tbody></table>`;
+          `).join("") + `</tbody></table></div>`;
       }
 
-      document.getElementById("cfgCheckinMin").value = db.settings.checkinMinPts;
-      document.getElementById("cfgCheckinMax").value = db.settings.checkinMaxPts;
-      document.getElementById("cfgCooldownSec").value = db.settings.cooldownSec;
-      document.getElementById("cfgForceWindow").value = db.settings.forceWindow;
-      document.getElementById("cfgDirectLink").value = db.settings.directLink;
+      document.getElementById("adminLockBox").style.display = adminUnlocked ? "none" : "block";
+      document.getElementById("adminContent").style.display = adminUnlocked ? "block" : "none";
 
-      const adminQueue = document.getElementById("adminQueue");
-      if (!user.cashouts.length) {
-        adminQueue.innerHTML = `<p class="muted">No pending or processed cashouts in queue.</p>`;
-      } else {
-        adminQueue.innerHTML = user.cashouts.map(c => `
-          <div class="row">
-            <div>
-              <strong>${c.id}</strong> • ₱${c.amountPhp.toFixed(2)} • <span class="muted">${c.wallet}</span>
-              <div><span class="pill warn">${c.status}</span></div>
+      if (adminUnlocked) {
+        const allUsers = Object.values(db.users).map(normalizeUserDay);
+        const totalTodayPts = allUsers.reduce((acc, u) => acc + u.dailyEarnedPts, 0);
+        const totalLiabilityPts = allUsers.reduce((acc, u) => acc + u.points, 0);
+        const allCashouts = allUsers.flatMap(u => u.cashouts);
+        const pendingCount = allCashouts.filter(c => c.status === "48h Audit Hold").length;
+
+        document.getElementById("cloudStatusText").textContent = hasCloudConfig()
+          ? "Mode: Supabase Cloud Sync Active (Multi-device ready)"
+          : "Mode: Local Browser Only (Add Supabase URL & Anon Key below for cloud sync)";
+
+        document.getElementById("admTotalMembers").textContent = allUsers.length;
+        document.getElementById("admTotalTodayPhp").textContent = fmtPhpFromPts(totalTodayPts);
+        document.getElementById("admTotalLiabilityPhp").textContent = fmtPhpFromPts(totalLiabilityPts);
+        document.getElementById("admPendingCashouts").textContent = pendingCount;
+
+        const membersTable = document.getElementById("adminMembersTable");
+        if (!allUsers.length) {
+          membersTable.innerHTML = `<p class="muted">No registered members yet.</p>`;
+        } else {
+          membersTable.innerHTML = `<table><thead><tr><th>Member Name</th><th>SIM / Wallet</th><th>Today's Earnings</th><th>Total Balance</th><th>Pure Task</th><th>Standing</th><th>Actions</th></tr></thead><tbody>` +
+            allUsers.map(u => {
+              const stClass = u.banned ? "danger" : u.warnings > 0 ? "warn" : "";
+              const stText = u.banned ? "BANNED" : u.warnings > 0 ? `WARN (${u.warnings}/2)` : "GOOD";
+              return `
+                <tr>
+                  <td><strong>${u.name}</strong></td>
+                  <td>${u.sim}</td>
+                  <td><strong>${fmtPhpFromPts(u.dailyEarnedPts)}</strong> / ₱8.00 <span class="muted">(${u.dailyEarnedPts} pts)</span></td>
+                  <td>${fmtPhpFromPts(u.points)}</td>
+                  <td>${fmtPhpFromPts(u.pureTaskPoints)}</td>
+                  <td><span class="pill ${stClass}">${stText}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="action warn sm" onclick="adminWarnUser('${u.sim}')" ${u.banned ? "disabled" : ""}>Warn</button>
+                    <button class="action ${u.banned ? "green" : "danger"} sm" onclick="adminToggleBan('${u.sim}')">${u.banned ? "Unban" : "Ban"}</button>
+                    <button class="action ghost sm" onclick="adminResetDaily('${u.sim}')">Reset Day</button>
+                  </td>
+                </tr>
+              `;
+            }).join("") + `</tbody></table>`;
+        }
+
+        document.getElementById("cfgCheckinMin").value = db.settings.checkinMinPts;
+        document.getElementById("cfgCheckinMax").value = db.settings.checkinMaxPts;
+        document.getElementById("cfgCooldownSec").value = db.settings.cooldownSec;
+        document.getElementById("cfgAdminPin").value = db.settings.adminPin;
+        document.getElementById("cfgForceWindow").value = db.settings.forceWindow;
+        document.getElementById("cfgTelegramUrl").value = db.settings.telegramUrl;
+        document.getElementById("cfgDirectLink").value = db.settings.directLink;
+        document.getElementById("cfgSupabaseUrl").value = db.settings.supabaseUrl;
+        document.getElementById("cfgSupabaseKey").value = db.settings.supabaseKey;
+
+        const adminQueue = document.getElementById("adminQueue");
+        if (!allCashouts.length) {
+          adminQueue.innerHTML = `<p class="muted">No cashout requests across all members.</p>`;
+        } else {
+          adminQueue.innerHTML = allCashouts.map(c => `
+            <div class="row">
+              <div>
+                <strong>${c.id}</strong> • ${c.name} (${c.sim}) • <strong>₱${c.amountPhp.toFixed(2)}</strong>
+                <div><span class="pill ${c.status === "Approved" ? "" : c.status === "Rejected" ? "danger" : "warn"}">${c.status}</span> <span class="muted">${c.createdAt}</span></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="action green sm" onclick="setCashoutStatus('${c.sim}', '${c.id}', 'Approved')">Approve</button>
+                <button class="action danger sm" onclick="setCashoutStatus('${c.sim}', '${c.id}', 'Rejected')">Reject &amp; Refund</button>
+              </div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="action green" onclick="setCashoutStatus('${c.id}', 'Approved')">Approve</button>
-              <button class="action danger" onclick="setCashoutStatus('${c.id}', 'Rejected')">Reject</button>
-            </div>
-          </div>
-        `).join("");
+          `).join("");
+        }
       }
     }
 
@@ -850,6 +1111,9 @@
     });
 
     render();
+    if (hasCloudConfig()) {
+      syncFromCloud(false);
+    }
   </script>
 </body>
 </html>
