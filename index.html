@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -40,6 +40,10 @@
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
+    .ad-slot {
+      background: var(--surface-2); border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 0.84rem; margin-bottom: 14px;
+    }
     .stat-val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; color: var(--accent-2); }
     .panel { display: none; }
     .panel.active { display: block; }
@@ -52,13 +56,14 @@
     button.action.green { background: var(--accent); color: #052e16; }
     button.action.warn { background: var(--warn); color: #1c1202; }
     button.action.danger { background: var(--danger); color: #fff; }
+    button.action.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     input, select {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 9px; width: 100%; margin-top: 4px;
+      padding: 10px 12px; border-radius: 9px; width: 100%; margin-top: 4px;
     }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--surface-2); color: var(--accent-2); }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--surface-2); color: var(--accent-2); }
     .pill.warn { color: var(--warn); }
     .pill.danger { color: var(--danger); }
     .toast {
@@ -71,228 +76,280 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 0.8rem; }
+    .auth-box { max-width: 460px; margin: 24px auto; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">
-        <span class="brand-badge">KitaHub PH v2.5</span>
+        <span class="brand-badge">KitaHub PH v2.6</span>
         <div>
           <h1 style="font-size:1.15rem;">KitaHub PH</h1>
           <p class="muted">Free-to-join task &amp; micro-earning portal • No cash-in / no recharge required</p>
         </div>
       </div>
-      <div id="accountBadge" class="pill">Active Account • 1 SIM = 1 Account = 1 Wallet</div>
+      <div id="headerControls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span class="pill">1 SIM = 1 Account = 1 Wallet</span>
+      </div>
     </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
-      <button class="tab-btn" data-tab="tasks">Tasks &amp; Check-In</button>
-      <button class="tab-btn" data-tab="referrals">Referrals</button>
-      <button class="tab-btn" data-tab="cashout">Cashout</button>
-      <button class="tab-btn" data-tab="rules">Rules &amp; FAQ</button>
-      <button class="tab-btn" data-tab="admin">Admin Panel</button>
+    <!-- AUTH VIEW (LOGIN / REGISTER) -->
+    <div id="authView" class="auth-box" style="display:none;">
+      <div class="card">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="showLoginBtn" class="tab-btn active" style="flex:1;" onclick="switchAuthMode('login')">Login</button>
+          <button id="showRegBtn" class="tab-btn" style="flex:1;" onclick="switchAuthMode('register')">Create Account</button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <h2 style="font-size:1.05rem; margin-bottom:4px;">Member Login</h2>
+          <p class="muted" style="margin-bottom:8px;">Sign in using your registered 11-digit PH mobile number.</p>
+          <label>Registered Mobile Number (SIM)</label>
+          <input id="loginSim" type="text" placeholder="09XXXXXXXXX" required />
+          <label>Password / PIN</label>
+          <input id="loginPass" type="password" placeholder="Enter your password" required />
+          <button type="submit" class="action green" style="width:100%; margin-top:14px;">Login to KitaHub PH</button>
+        </form>
+
+        <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+          <h2 style="font-size:1.05rem; margin-bottom:4px;">Create Free Account</h2>
+          <p class="muted" style="margin-bottom:8px;">1 SIM = 1 Account = 1 GCash/Maya Wallet. No deposit required.</p>
+          <label>Full Name / Display Alias</label>
+          <input id="regName" type="text" placeholder="e.g. Juan Dela Cruz" required />
+          <label>Mobile Number (1 SIM = 1 Wallet)</label>
+          <input id="regSim" type="text" placeholder="09XXXXXXXXX" required />
+          <label>Create Password (min. 4 characters)</label>
+          <input id="regPass" type="password" placeholder="Create password" required />
+          <label>Referral Code (Optional)</label>
+          <input id="regRef" type="text" placeholder="e.g. KH-XXXXX" />
+          <button type="submit" class="action green" style="width:100%; margin-top:14px;">Register Free Account</button>
+        </form>
+      </div>
     </div>
 
-    <!-- DASHBOARD -->
-    <section id="dashboard" class="panel active">
-      <div class="grid">
+    <!-- APP VIEW (LOGGED IN) -->
+    <div id="appView" style="display:none;">
+      <!-- PASSIVE TOP AD BANNER SLOT -->
+      <div class="ad-slot" id="topAdSlot">
+        <strong>[Sponsor Display Banner Slot — 728x90 / Responsive]</strong><br/>
+        Paste your Adsterra or Monetag banner script inside <code>#topAdSlot</code> when approved.
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" data-tab="tasks">Tasks &amp; Check-In (8)</button>
+        <button class="tab-btn" data-tab="referrals">Referrals</button>
+        <button class="tab-btn" data-tab="cashout">Cashout</button>
+        <button class="tab-btn" data-tab="rules">Rules &amp; FAQ</button>
+        <button class="tab-btn" data-tab="admin">Admin Panel</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="panel active">
+        <div class="grid">
+          <div class="card">
+            <div class="muted">Total Balance</div>
+            <div id="statBalance" class="stat-val">₱0.00</div>
+            <div id="statPoints" class="muted">0 pts (100 pts = ₱1.00)</div>
+          </div>
+          <div class="card">
+            <div class="muted">Today's Earnings Cap</div>
+            <div id="statDaily" class="stat-val">₱0.00 / ₱8.00</div>
+            <div class="progress-wrap"><div id="dailyBar" class="progress-bar"></div></div>
+          </div>
+          <div class="card">
+            <div class="muted">Pure Task Earnings</div>
+            <div id="statPureTask" class="stat-val">₱0.00</div>
+            <div class="muted">Referral milestone: ₱50.00 pure task</div>
+          </div>
+          <div class="card">
+            <div class="muted">Account Standing</div>
+            <div id="statStatus" class="stat-val" style="color:var(--accent);">GOOD</div>
+            <div id="statWarnings" class="muted">Warnings: 0 / 2</div>
+          </div>
+        </div>
+
         <div class="card">
-          <div class="muted">Total Balance</div>
-          <div id="statBalance" class="stat-val">₱0.00</div>
-          <div id="statPoints" class="muted">0 pts (100 pts = ₱1.00)</div>
+          <h2 style="font-size:1rem; margin-bottom:6px;">Member Quick Overview</h2>
+          <p class="muted">
+            • <strong>Registered SIM &amp; Wallet:</strong> <span id="overviewSim">09XXXXXXXXX</span> (Locked 1:1)<br/>
+            • <strong>Daily Limit:</strong> Up to ₱8.00 (800 pts) per day across 1x daily check-in and 8 timed sponsor tasks.<br/>
+            • <strong>Cashout Requirement:</strong> ₱100.00 minimum payout + ₱20.00 retaining balance (₱120.00 total balance required).<br/>
+            • <strong>Payout Schedule:</strong> Submissions open Monday, 7:00 AM – 10:00 AM (PHT), followed by a 48-hour audit hold.
+          </p>
         </div>
+      </section>
+
+      <!-- TASKS & CHECK-IN -->
+      <section id="tasks" class="panel">
         <div class="card">
-          <div class="muted">Today's Earnings Cap</div>
-          <div id="statDaily" class="stat-val">₱0.00 / ₱8.00</div>
-          <div class="progress-wrap"><div id="dailyBar" class="progress-bar"></div></div>
+          <div class="row">
+            <div>
+              <h2 style="font-size:1rem;">1x Daily Assorted Check-In</h2>
+              <p class="muted" id="checkinDesc">Once per day • Included inside the ₱8.00 (800 pts) daily earning cap</p>
+            </div>
+            <button id="checkinBtn" class="action green" onclick="claimDailyCheckin()">Claim Daily Check-In</button>
+          </div>
         </div>
+
         <div class="card">
-          <div class="muted">Pure Task Earnings</div>
-          <div id="statPureTask" class="stat-val">₱0.00</div>
-          <div class="muted">Referral milestone: ₱50.00 pure task</div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div>
+              <h2 style="font-size:1rem;">8 Daily Sponsor Tasks (With Timer &amp; Interval)</h2>
+              <p class="muted">Each task requires a 15-second sponsor visit + cooldown interval before the next task.</p>
+            </div>
+            <span id="cooldownPill" class="pill">Ready for Next Task</span>
+          </div>
+          <div id="taskList"></div>
         </div>
+      </section>
+
+      <!-- REFERRALS -->
+      <section id="referrals" class="panel">
         <div class="card">
-          <div class="muted">Account Standing</div>
-          <div id="statStatus" class="stat-val" style="color:var(--accent);">GOOD</div>
-          <div id="statWarnings" class="muted">Warnings: 0 / 2</div>
+          <h2 style="font-size:1rem;">Referral Program (Optional Booster)</h2>
+          <p class="muted">
+            Sign-up bonus is <strong>0 pts (₱0.00)</strong>. Once an invited SIM reaches <strong>₱50.00 (5,000 pts)</strong> in pure task earnings,
+            the invited user receives <strong>300 pts (₱3.00)</strong> and the inviter receives <strong>500 pts (₱5.00)</strong>.
+          </p>
+          <label>Your Referral Code</label>
+          <input id="myRefCode" type="text" readonly />
         </div>
-      </div>
 
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:6px;">Member Quick Overview</h2>
-        <p class="muted">
-          • <strong>Daily Limit:</strong> Up to ₱8.00 (800 pts) per day, including a 1x daily assorted check-in.<br/>
-          • <strong>Cashout Requirement:</strong> ₱100.00 minimum payout + ₱20.00 retaining balance (₱120.00 total balance required).<br/>
-          • <strong>Payout Schedule:</strong> Submissions open Monday, 7:00 AM – 10:00 AM (PHT), followed by a 48-hour audit hold.<br/>
-          • <strong>No Invite Required to Cash Out:</strong> Referrals are optional to speed up progress once invited users hit ₱50.00 in pure tasks.
-        </p>
-      </div>
-    </section>
-
-    <!-- TASKS & CHECK-IN -->
-    <section id="tasks" class="panel">
-      <div class="card">
-        <div class="row">
-          <div>
-            <h2 style="font-size:1rem;">1x Daily Assorted Check-In</h2>
-            <p class="muted" id="checkinDesc">Once per day • Included inside the ₱8.00 (800 pts) daily earning cap</p>
+        <div class="card">
+          <h2 style="font-size:1rem; margin-bottom:8px;">Invited Accounts Progress</h2>
+          <div class="row">
+            <div style="flex:1; min-width:200px;">
+              <label style="margin-top:0;">Simulate / Log Invited SIM Label</label>
+              <input id="simInviteName" type="text" placeholder="e.g. 0917XXXXXXX" />
+            </div>
+            <div style="flex:1; min-width:160px;">
+              <label style="margin-top:0;">Pure Task Earned (₱)</label>
+              <input id="simInviteTaskPhp" type="number" min="0" step="1" value="50" />
+            </div>
+            <button class="action" onclick="simulateReferralProgress()">Add / Update Invited User</button>
           </div>
-          <button id="checkinBtn" class="action green" onclick="claimDailyCheckin()">Claim Daily Check-In</button>
+          <div id="referralList" style="margin-top:10px;"></div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:6px;">Available Tasks</h2>
-        <p class="muted" style="margin-bottom:8px;">All rewards count toward your ₱8.00 (800 pts) daily cap and pure task milestone.</p>
-        <div id="taskList"></div>
-      </div>
-    </section>
+      <!-- CASHOUT -->
+      <section id="cashout" class="panel">
+        <div class="card">
+          <h2 style="font-size:1rem;">Request Cashout</h2>
+          <p class="muted">
+            Minimum cashout: <strong>₱100.00</strong> • Retaining balance: <strong>₱20.00</strong> (must keep at least ₱120.00 total balance before withdrawing).<br/>
+            Window: <strong>Monday, 7:00 AM – 10:00 AM (PHT)</strong> • Followed by a <strong>48-hour audit hold</strong>.
+          </p>
+          <label>Locked GCash / Maya Number (1 SIM = 1 Account = 1 Wallet)</label>
+          <input id="walletInput" type="text" readonly />
 
-    <!-- REFERRALS -->
-    <section id="referrals" class="panel">
-      <div class="card">
-        <h2 style="font-size:1rem;">Referral Program (Optional Booster)</h2>
-        <p class="muted">
-          Sign-up bonus is <strong>0 pts (₱0.00)</strong>. Once an invited SIM reaches <strong>₱50.00 (5,000 pts)</strong> in pure task earnings,
-          the invited user receives <strong>300 pts (₱3.00)</strong> and the inviter receives <strong>500 pts (₱5.00)</strong>.
-        </p>
-        <label>Your Referral Code</label>
-        <input id="myRefCode" type="text" readonly />
-      </div>
+          <label>Cashout Amount (₱)</label>
+          <input id="cashoutAmount" type="number" min="100" step="10" value="100" />
 
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:8px;">Simulate Invited SIM Progress</h2>
-        <div class="row">
-          <div style="flex:1; min-width:200px;">
-            <label style="margin-top:0;">Invited User Label</label>
-            <input id="simInviteName" type="text" placeholder="e.g. Classmate #1" />
-          </div>
-          <div style="flex:1; min-width:160px;">
-            <label style="margin-top:0;">Pure Task Earned (₱)</label>
-            <input id="simInviteTaskPhp" type="number" min="0" step="1" value="50" />
-          </div>
-          <button class="action" onclick="simulateReferralProgress()">Add / Update Invited User</button>
-        </div>
-        <div id="referralList" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <!-- CASHOUT -->
-    <section id="cashout" class="panel">
-      <div class="card">
-        <h2 style="font-size:1rem;">Request Cashout</h2>
-        <p class="muted">
-          Minimum cashout: <strong>₱100.00</strong> • Retaining balance: <strong>₱20.00</strong> (must keep at least ₱120.00 total balance before withdrawing).<br/>
-          Window: <strong>Monday, 7:00 AM – 10:00 AM (PHT)</strong> • Followed by a <strong>48-hour audit hold</strong>.
-        </p>
-        <label>Registered GCash / Maya Number (1 SIM = 1 Account = 1 Wallet)</label>
-        <input id="walletInput" type="text" placeholder="09XXXXXXXXX" />
-
-        <label>Cashout Amount (₱)</label>
-        <input id="cashoutAmount" type="number" min="100" step="10" value="100" />
-
-        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <button class="action green" onclick="submitCashout()">Submit Cashout Request</button>
-          <span id="windowStatus" class="pill">Checking Monday PHT Window...</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:8px;">Cashout Requests</h2>
-        <div id="cashoutHistory"></div>
-      </div>
-    </section>
-
-    <!-- RULES & FAQ -->
-    <section id="rules" class="panel">
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:8px;">Account &amp; Payout Rules</h2>
-        <ul style="padding-left:18px; color:var(--muted); font-size:0.92rem;">
-          <li><strong>Free Access Only:</strong> No deposit, recharge, or upfront fee is ever required.</li>
-          <li><strong>One-to-One Binding:</strong> 1 SIM = 1 Account = 1 GCash/Maya wallet. Duplicate or farm accounts may be penalized.</li>
-          <li><strong>Daily Cap &amp; Check-In:</strong> Maximum ₱8.00 (800 pts) per day, inclusive of a 1x daily assorted check-in.</li>
-          <li><strong>Referral Unlock:</strong> ₱0.00 sign-up reward; unlocks only after the invited SIM reaches ₱50.00 in pure task earnings.</li>
-          <li><strong>Cashout Buffer &amp; Schedule:</strong> ₱100.00 minimum withdrawal requires ₱120.00 balance (₱20.00 retained). Open Mondays 7:00 AM – 10:00 AM (PHT) with a 48-hour audit hold.</li>
-          <li><strong>Moderation Policy:</strong> Rule violations follow a Warning to Permanent Ban workflow.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ADMIN PANEL -->
-    <section id="admin" class="panel">
-      <div class="card">
-        <h2 style="font-size:1rem;">Admin Controls</h2>
-        <div class="grid" style="margin-top:8px;">
-          <div>
-            <label>Check-In Min Points</label>
-            <input id="cfgCheckinMin" type="number" min="1" max="100" value="10" />
-          </div>
-          <div>
-            <label>Check-In Max Points</label>
-            <input id="cfgCheckinMax" type="number" min="1" max="200" value="30" />
-          </div>
-          <div>
-            <label>Force Monday Window Open (Test Mode)</label>
-            <select id="cfgForceWindow">
-              <option value="auto">Auto (Monday 7:00 AM – 10:00 AM PHT)</option>
-              <option value="open">Force Open (Testing)</option>
-              <option value="closed">Force Closed (Testing)</option>
-            </select>
+          <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button class="action green" onclick="submitCashout()">Submit Cashout Request</button>
+            <span id="windowStatus" class="pill">Checking Monday PHT Window...</span>
           </div>
         </div>
-        <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="action" onclick="saveAdminSettings()">Save Settings</button>
-          <button class="action warn" onclick="issueWarning()">Issue Warning (+1)</button>
-          <button class="action danger" onclick="permanentBan()">Permanent Ban</button>
-          <button class="action" onclick="resetDemoState()">Reset Demo Data</button>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2 style="font-size:1rem; margin-bottom:8px;">Admin Audit Queue (48-Hour Hold)</h2>
-        <div id="adminQueue"></div>
+        <div class="card">
+          <h2 style="font-size:1rem; margin-bottom:8px;">Cashout Requests</h2>
+          <div id="cashoutHistory"></div>
+        </div>
+      </section>
+
+      <!-- RULES & FAQ -->
+      <section id="rules" class="panel">
+        <div class="card">
+          <h2 style="font-size:1rem; margin-bottom:8px;">Account &amp; Payout Rules</h2>
+          <ul style="padding-left:18px; color:var(--muted); font-size:0.92rem;">
+            <li><strong>Free Access Only:</strong> No deposit, recharge, or upfront fee is ever required.</li>
+            <li><strong>One-to-One Binding:</strong> 1 SIM = 1 Account = 1 GCash/Maya wallet. Duplicate or farm accounts may be penalized.</li>
+            <li><strong>Daily Cap &amp; Check-In:</strong> Maximum ₱8.00 (800 pts) per day across 1x check-in and 8 timed tasks.</li>
+            <li><strong>Referral Unlock:</strong> ₱0.00 sign-up reward; unlocks only after the invited SIM reaches ₱50.00 in pure task earnings.</li>
+            <li><strong>Cashout Buffer &amp; Schedule:</strong> ₱100.00 minimum withdrawal requires ₱120.00 balance (₱20.00 retained). Open Mondays 7:00 AM – 10:00 AM (PHT) with a 48-hour audit hold.</li>
+            <li><strong>Moderation Policy:</strong> Rule violations follow a Warning to Permanent Ban workflow.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section id="admin" class="panel">
+        <div class="card">
+          <h2 style="font-size:1rem;">Admin Controls &amp; Ad Config</h2>
+          <div class="grid" style="margin-top:8px;">
+            <div>
+              <label>Check-In Min Points</label>
+              <input id="cfgCheckinMin" type="number" min="1" max="100" value="20" />
+            </div>
+            <div>
+              <label>Check-In Max Points</label>
+              <input id="cfgCheckinMax" type="number" min="1" max="200" value="40" />
+            </div>
+            <div>
+              <label>Interval Between Tasks (Seconds)</label>
+              <input id="cfgCooldownSec" type="number" min="0" max="300" value="15" />
+            </div>
+            <div>
+              <label>Force Monday Window Open (Test Mode)</label>
+              <select id="cfgForceWindow">
+                <option value="auto">Auto (Monday 7:00 AM – 10:00 AM PHT)</option>
+                <option value="open">Force Open (Testing)</option>
+                <option value="closed">Force Closed (Testing)</option>
+              </select>
+            </div>
+          </div>
+          <label>Sponsor Direct Link URL (Adsterra / Monetag SmartLink)</label>
+          <input id="cfgDirectLink" type="text" placeholder="https://your-ad-network-direct-link.com/..." />
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="action" onclick="saveAdminSettings()">Save Settings</button>
+            <button class="action warn" onclick="issueWarning()">Issue Warning (+1)</button>
+            <button class="action danger" onclick="permanentBan()">Permanent Ban</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1rem; margin-bottom:8px;">Admin Audit Queue (48-Hour Hold)</h2>
+          <div id="adminQueue"></div>
+        </div>
+      </section>
+
+      <!-- PASSIVE BOTTOM AD BANNER SLOT -->
+      <div class="ad-slot" id="bottomAdSlot">
+        <strong>[Sponsor Footer Banner Slot — 320x50 / Mobile Sticky]</strong><br/>
+        Paste your secondary ad network banner code here.
       </div>
-    </section>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "kitahub_ph_v25_state";
+    const DB_KEY = "kitahub_ph_v26_db";
     const DAILY_CAP_PTS = 800; // ₱8.00
     const MILESTONE_PTS = 5000; // ₱50.00 pure task
     const INVITED_BONUS_PTS = 300; // ₱3.00
     const INVITER_BONUS_PTS = 500; // ₱5.00
     const MIN_CASHOUT_PHP = 100;
     const RETAIN_PHP = 20;
+    const TASK_TIMER_SEC = 15;
 
     const TASKS = [
-      { id: "t1", title: "Sponsor Ad View & Survey", pts: 150 },
-      { id: "t2", title: "App / Page Walkthrough", pts: 250 },
-      { id: "t3", title: "Daily Engagement Quiz", pts: 200 },
-      { id: "t4", title: "Community Feedback Task", pts: 300 }
+      { id: "t1", title: "Sponsor Page Visit #1 (15s View)", pts: 95 },
+      { id: "t2", title: "Sponsor Page Visit #2 (15s View)", pts: 95 },
+      { id: "t3", title: "Featured Partner Offer #3 (15s View)", pts: 95 },
+      { id: "t4", title: "Featured Partner Offer #4 (15s View)", pts: 95 },
+      { id: "t5", title: "Daily Sponsor Spotlight #5 (15s View)", pts: 95 },
+      { id: "t6", title: "Daily Sponsor Spotlight #6 (15s View)", pts: 95 },
+      { id: "t7", title: "Community Partner Link #7 (15s View)", pts: 95 },
+      { id: "t8", title: "Community Partner Link #8 (15s View)", pts: 95 }
     ];
 
-    function defaultState() {
-      return {
-        refCode: "KH-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
-        points: 0,
-        pureTaskPoints: 0,
-        dailyEarnedPts: 0,
-        lastActiveDate: getPhtDateStr(),
-        lastCheckinDate: "",
-        checkinMinPts: 10,
-        checkinMaxPts: 30,
-        forceWindow: "auto",
-        warnings: 0,
-        banned: false,
-        wallet: "",
-        referrals: [],
-        cashouts: []
-      };
-    }
+    let activeTimerTaskId = null;
+    let activeTimerLeft = 0;
+    let timerHandle = null;
 
     function getPhtNow() {
       const now = new Date();
@@ -301,40 +358,52 @@
     }
 
     function getPhtDateStr() {
-      const pht = getPhtNow();
-      return pht.toISOString().slice(0, 10);
+      return getPhtNow().toISOString().slice(0, 10);
     }
 
-    function isCashoutWindowOpen(state) {
-      if (state.forceWindow === "open") return true;
-      if (state.forceWindow === "closed") return false;
-      const pht = getPhtNow();
-      const day = pht.getDay(); // 1 = Monday
-      const hour = pht.getHours();
-      return day === 1 && hour >= 7 && hour < 10;
+    function defaultDb() {
+      return {
+        currentSim: null,
+        settings: {
+          checkinMinPts: 20,
+          checkinMaxPts: 40,
+          cooldownSec: 15,
+          forceWindow: "auto",
+          directLink: ""
+        },
+        users: {}
+      };
     }
 
-    let state = loadState();
-
-    function loadState() {
+    function loadDb() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = { ...defaultState(), ...JSON.parse(raw) };
-        const today = getPhtDateStr();
-        if (parsed.lastActiveDate !== today) {
-          parsed.dailyEarnedPts = 0;
-          parsed.lastActiveDate = today;
-        }
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return defaultDb();
+        const parsed = { ...defaultDb(), ...JSON.parse(raw) };
+        parsed.settings = { ...defaultDb().settings, ...(parsed.settings || {}) };
         return parsed;
       } catch {
-        return defaultState();
+        return defaultDb();
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    let db = loadDb();
+
+    function saveDb() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
       render();
+    }
+
+    function getCurrentUser() {
+      if (!db.currentSim || !db.users[db.currentSim]) return null;
+      const user = db.users[db.currentSim];
+      const today = getPhtDateStr();
+      if (user.lastActiveDate !== today) {
+        user.dailyEarnedPts = 0;
+        user.completedTasksToday = [];
+        user.lastActiveDate = today;
+      }
+      return user;
     }
 
     function showToast(msg) {
@@ -342,69 +411,193 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
     }
 
     function fmtPhpFromPts(pts) {
       return "₱" + (pts / 100).toFixed(2);
     }
 
-    function awardPoints(pts, isPureTask) {
-      if (state.banned) {
+    function switchAuthMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
+      document.getElementById("showLoginBtn").classList.toggle("active", isLogin);
+      document.getElementById("showRegBtn").classList.toggle("active", !isLogin);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const sim = document.getElementById("regSim").value.trim();
+      const pass = document.getElementById("regPass").value;
+      const refUsed = document.getElementById("regRef").value.trim().toUpperCase();
+
+      if (!/^09\d{9}$/.test(sim)) {
+        showToast("Enter a valid 11-digit PH mobile number (09XXXXXXXXX).");
+        return;
+      }
+      if (pass.length < 4) {
+        showToast("Password must be at least 4 characters.");
+        return;
+      }
+      if (db.users[sim]) {
+        showToast("This SIM number is already registered (1 SIM = 1 Account).");
+        return;
+      }
+
+      db.users[sim] = {
+        name,
+        sim,
+        pass,
+        refCode: "KH-" + sim.slice(-4) + Math.random().toString(36).substring(2, 4).toUpperCase(),
+        referredBy: refUsed || "",
+        points: 0,
+        pureTaskPoints: 0,
+        dailyEarnedPts: 0,
+        lastActiveDate: getPhtDateStr(),
+        lastCheckinDate: "",
+        completedTasksToday: [],
+        nextTaskAvailableAt: 0,
+        warnings: 0,
+        banned: false,
+        referrals: [],
+        cashouts: []
+      };
+
+      db.currentSim = sim;
+      saveDb();
+      showToast(`Welcome ${name}! Account created and logged in.`);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const sim = document.getElementById("loginSim").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const user = db.users[sim];
+
+      if (!user || user.pass !== pass) {
+        showToast("Invalid SIM number or password.");
+        return;
+      }
+
+      db.currentSim = sim;
+      saveDb();
+      showToast(`Logged in as ${user.name} (${user.sim}).`);
+    }
+
+    function logoutUser() {
+      clearInterval(timerHandle);
+      activeTimerTaskId = null;
+      db.currentSim = null;
+      saveDb();
+      showToast("You have logged out.");
+    }
+
+    function isCashoutWindowOpen() {
+      if (db.settings.forceWindow === "open") return true;
+      if (db.settings.forceWindow === "closed") return false;
+      const pht = getPhtNow();
+      return pht.getDay() === 1 && pht.getHours() >= 7 && pht.getHours() < 10;
+    }
+
+    function awardPoints(user, pts, isPureTask) {
+      if (user.banned) {
         showToast("Account is permanently banned.");
         return 0;
       }
-      const today = getPhtDateStr();
-      if (state.lastActiveDate !== today) {
-        state.dailyEarnedPts = 0;
-        state.lastActiveDate = today;
-      }
-      const remainingCap = Math.max(0, DAILY_CAP_PTS - state.dailyEarnedPts);
+      const remainingCap = Math.max(0, DAILY_CAP_PTS - user.dailyEarnedPts);
       if (remainingCap <= 0) {
         showToast("Daily limit of ₱8.00 (800 pts) reached for today.");
         return 0;
       }
       const granted = Math.min(pts, remainingCap);
-      state.points += granted;
-      state.dailyEarnedPts += granted;
+      user.points += granted;
+      user.dailyEarnedPts += granted;
       if (isPureTask) {
-        state.pureTaskPoints += granted;
+        user.pureTaskPoints += granted;
       }
-      saveState();
       return granted;
     }
 
     function claimDailyCheckin() {
+      const user = getCurrentUser();
+      if (!user) return;
       const today = getPhtDateStr();
-      if (state.lastCheckinDate === today) {
+      if (user.lastCheckinDate === today) {
         showToast("Daily check-in already claimed today (1x per day).");
         return;
       }
-      const min = Math.max(1, Number(state.checkinMinPts) || 10);
-      const max = Math.max(min, Number(state.checkinMaxPts) || 30);
+      const min = Math.max(1, Number(db.settings.checkinMinPts) || 20);
+      const max = Math.max(min, Number(db.settings.checkinMaxPts) || 40);
       const roll = Math.floor(Math.random() * (max - min + 1)) + min;
-      const granted = awardPoints(roll, true);
+      const granted = awardPoints(user, roll, true);
       if (granted > 0) {
-        state.lastCheckinDate = today;
-        saveState();
+        user.lastCheckinDate = today;
+        saveDb();
         showToast(`Check-in claimed: +${granted} pts (${fmtPhpFromPts(granted)})`);
       }
     }
 
-    function completeTask(taskId) {
+    function startSponsorTask(taskId) {
+      const user = getCurrentUser();
+      if (!user || user.banned) return;
       const task = TASKS.find(t => t.id === taskId);
       if (!task) return;
-      const granted = awardPoints(task.pts, true);
-      if (granted > 0) {
-        showToast(`Task completed: +${granted} pts (${fmtPhpFromPts(granted)})`);
+
+      if (user.completedTasksToday.includes(taskId)) {
+        showToast("Task already completed today.");
+        return;
       }
+      if (user.dailyEarnedPts >= DAILY_CAP_PTS) {
+        showToast("Daily cap of ₱8.00 (800 pts) already reached.");
+        return;
+      }
+      const now = Date.now();
+      if (user.nextTaskAvailableAt > now) {
+        const waitLeft = Math.ceil((user.nextTaskAvailableAt - now) / 1000);
+        showToast(`Please wait ${waitLeft}s interval before starting the next task.`);
+        return;
+      }
+      if (activeTimerTaskId) {
+        showToast("Finish the active 15-second sponsor view first.");
+        return;
+      }
+
+      if (db.settings.directLink) {
+        window.open(db.settings.directLink, "_blank", "noopener");
+      }
+
+      activeTimerTaskId = taskId;
+      activeTimerLeft = TASK_TIMER_SEC;
+      render();
+
+      clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        activeTimerLeft -= 1;
+        if (activeTimerLeft <= 0) {
+          clearInterval(timerHandle);
+          activeTimerTaskId = null;
+          const granted = awardPoints(user, task.pts, true);
+          user.completedTasksToday.push(taskId);
+          user.nextTaskAvailableAt = Date.now() + (Number(db.settings.cooldownSec) || 0) * 1000;
+          saveDb();
+          if (granted > 0) {
+            showToast(`Task verified: +${granted} pts (${fmtPhpFromPts(granted)})`);
+          }
+        } else {
+          render();
+        }
+      }, 1000);
     }
 
     function simulateReferralProgress() {
-      const name = (document.getElementById("simInviteName").value || "").trim() || `Invited SIM #${state.referrals.length + 1}`;
+      const user = getCurrentUser();
+      if (!user) return;
+      const name = (document.getElementById("simInviteName").value || "").trim() || `0917000000${user.referrals.length + 1}`;
       const phpVal = Math.max(0, Number(document.getElementById("simInviteTaskPhp").value) || 0);
       const purePts = Math.round(phpVal * 100);
-      const existing = state.referrals.find(r => r.name.toLowerCase() === name.toLowerCase());
+      const existing = user.referrals.find(r => r.name.toLowerCase() === name.toLowerCase());
       let unlockedNow = false;
 
       if (existing) {
@@ -415,39 +608,32 @@
         }
       } else {
         const rewarded = purePts >= MILESTONE_PTS;
-        state.referrals.push({ name, pureTaskPts: purePts, rewarded });
+        user.referrals.push({ name, pureTaskPts: purePts, rewarded });
         if (rewarded) unlockedNow = true;
       }
 
-      if (unlockedNow && !state.banned) {
-        state.points += INVITER_BONUS_PTS;
-        showToast(`Referral milestone reached! +${INVITER_BONUS_PTS} pts (₱5.00) inviter bonus added.`);
+      if (unlockedNow && !user.banned) {
+        user.points += INVITER_BONUS_PTS;
+        showToast(`Referral milestone reached! +${INVITER_BONUS_PTS} pts (₱5.00) bonus added.`);
       } else {
         showToast(`Updated ${name}: ${fmtPhpFromPts(purePts)} pure task earnings.`);
       }
-      saveState();
+      saveDb();
     }
 
     function submitCashout() {
-      if (state.banned) {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (user.banned) {
         showToast("Account is permanently banned.");
         return;
       }
-      if (!isCashoutWindowOpen(state)) {
+      if (!isCashoutWindowOpen()) {
         showToast("Cashout window is open Monday, 7:00 AM – 10:00 AM (PHT).");
         return;
       }
-      const wallet = (document.getElementById("walletInput").value || "").trim();
-      if (!/^09\d{9}$/.test(wallet)) {
-        showToast("Enter a valid 11-digit PH mobile/GCash/Maya number (09XXXXXXXXX).");
-        return;
-      }
-      if (state.wallet && state.wallet !== wallet) {
-        showToast("1 SIM = 1 Account = 1 Wallet. Cannot switch to another number.");
-        return;
-      }
       const amountPhp = Math.floor(Number(document.getElementById("cashoutAmount").value) || 0);
-      const balancePhp = state.points / 100;
+      const balancePhp = user.points / 100;
       const requiredTotalPhp = amountPhp + RETAIN_PHP;
 
       if (amountPhp < MIN_CASHOUT_PHP) {
@@ -459,109 +645,140 @@
         return;
       }
 
-      state.wallet = wallet;
-      state.points -= amountPhp * 100;
-      state.cashouts.unshift({
+      user.points -= amountPhp * 100;
+      user.cashouts.unshift({
         id: "CO-" + Date.now().toString().slice(-6),
-        wallet,
+        wallet: user.sim,
         amountPhp,
         status: "48h Audit Hold",
         createdAt: getPhtNow().toLocaleString("en-PH", { timeZone: "Asia/Manila" })
       });
-      saveState();
-      showToast(`Cashout of ₱${amountPhp.toFixed(2)} submitted for 48-hour audit hold.`);
+      saveDb();
+      showToast(`Cashout of ₱${amountPhp.toFixed(2)} submitted to ${user.sim} (48h audit hold).`);
     }
 
     function setCashoutStatus(id, nextStatus) {
-      const item = state.cashouts.find(c => c.id === id);
+      const user = getCurrentUser();
+      if (!user) return;
+      const item = user.cashouts.find(c => c.id === id);
       if (!item) return;
       item.status = nextStatus;
-      saveState();
+      saveDb();
       showToast(`${id} marked as ${nextStatus}.`);
     }
 
     function saveAdminSettings() {
-      state.checkinMinPts = Math.max(1, Number(document.getElementById("cfgCheckinMin").value) || 10);
-      state.checkinMaxPts = Math.max(state.checkinMinPts, Number(document.getElementById("cfgCheckinMax").value) || 30);
-      state.forceWindow = document.getElementById("cfgForceWindow").value;
-      saveState();
-      showToast("Admin settings saved.");
+      db.settings.checkinMinPts = Math.max(1, Number(document.getElementById("cfgCheckinMin").value) || 20);
+      db.settings.checkinMaxPts = Math.max(db.settings.checkinMinPts, Number(document.getElementById("cfgCheckinMax").value) || 40);
+      db.settings.cooldownSec = Math.max(0, Number(document.getElementById("cfgCooldownSec").value) || 0);
+      db.settings.forceWindow = document.getElementById("cfgForceWindow").value;
+      db.settings.directLink = document.getElementById("cfgDirectLink").value.trim();
+      saveDb();
+      showToast("Admin & ad settings saved.");
     }
 
     function issueWarning() {
-      if (state.banned) return;
-      state.warnings += 1;
-      if (state.warnings >= 2) {
-        state.banned = true;
+      const user = getCurrentUser();
+      if (!user || user.banned) return;
+      user.warnings += 1;
+      if (user.warnings >= 2) {
+        user.banned = true;
         showToast("2nd warning reached: Account permanently banned.");
       } else {
-        showToast(`Warning ${state.warnings} issued.`);
+        showToast(`Warning ${user.warnings} issued.`);
       }
-      saveState();
+      saveDb();
     }
 
     function permanentBan() {
-      state.banned = true;
-      saveState();
+      const user = getCurrentUser();
+      if (!user) return;
+      user.banned = true;
+      saveDb();
       showToast("Account set to Permanent Ban.");
     }
 
-    function resetDemoState() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = defaultState();
-      render();
-      showToast("Demo data reset.");
-    }
-
     function render() {
-      const balPhp = state.points / 100;
+      const user = getCurrentUser();
+      const headerControls = document.getElementById("headerControls");
+      const authView = document.getElementById("authView");
+      const appView = document.getElementById("appView");
+
+      if (!user) {
+        authView.style.display = "block";
+        appView.style.display = "none";
+        headerControls.innerHTML = `<span class="pill">1 SIM = 1 Account = 1 Wallet</span>`;
+        return;
+      }
+
+      authView.style.display = "none";
+      appView.style.display = "block";
+      headerControls.innerHTML = `
+        <span class="pill">${user.name} • ${user.sim}</span>
+        <button class="action ghost" onclick="logoutUser()">Logout</button>
+      `;
+
+      const balPhp = user.points / 100;
       document.getElementById("statBalance").textContent = "₱" + balPhp.toFixed(2);
-      document.getElementById("statPoints").textContent = `${state.points} pts (100 pts = ₱1.00)`;
-      document.getElementById("statDaily").textContent = `${fmtPhpFromPts(state.dailyEarnedPts)} / ₱8.00`;
-      document.getElementById("dailyBar").style.width = Math.min(100, (state.dailyEarnedPts / DAILY_CAP_PTS) * 100) + "%";
-      document.getElementById("statPureTask").textContent = fmtPhpFromPts(state.pureTaskPoints);
+      document.getElementById("statPoints").textContent = `${user.points} pts (100 pts = ₱1.00)`;
+      document.getElementById("statDaily").textContent = `${fmtPhpFromPts(user.dailyEarnedPts)} / ₱8.00`;
+      document.getElementById("dailyBar").style.width = Math.min(100, (user.dailyEarnedPts / DAILY_CAP_PTS) * 100) + "%";
+      document.getElementById("statPureTask").textContent = fmtPhpFromPts(user.pureTaskPoints);
+      document.getElementById("overviewSim").textContent = user.sim;
 
       const statusEl = document.getElementById("statStatus");
-      if (state.banned) {
+      if (user.banned) {
         statusEl.textContent = "BANNED";
         statusEl.style.color = "var(--danger)";
-      } else if (state.warnings > 0) {
+      } else if (user.warnings > 0) {
         statusEl.textContent = "WARNING";
         statusEl.style.color = "var(--warn)";
       } else {
         statusEl.textContent = "GOOD";
         statusEl.style.color = "var(--accent)";
       }
-      document.getElementById("statWarnings").textContent = `Warnings: ${state.warnings} / 2`;
+      document.getElementById("statWarnings").textContent = `Warnings: ${user.warnings} / 2`;
 
       const today = getPhtDateStr();
-      const checkinDone = state.lastCheckinDate === today;
+      const checkinDone = user.lastCheckinDate === today;
       const checkinBtn = document.getElementById("checkinBtn");
-      checkinBtn.disabled = checkinDone || state.banned;
+      checkinBtn.disabled = checkinDone || user.banned;
       checkinBtn.textContent = checkinDone ? "Claimed Today" : "Claim Daily Check-In";
       document.getElementById("checkinDesc").textContent =
-        `1x per day • Assorted ${state.checkinMinPts}–${state.checkinMaxPts} pts (${fmtPhpFromPts(state.checkinMinPts)}–${fmtPhpFromPts(state.checkinMaxPts)}) inside ₱8.00 daily cap`;
+        `1x per day • Assorted ${db.settings.checkinMinPts}–${db.settings.checkinMaxPts} pts (${fmtPhpFromPts(db.settings.checkinMinPts)}–${fmtPhpFromPts(db.settings.checkinMaxPts)}) inside ₱8.00 daily cap`;
+
+      const waitLeft = Math.max(0, Math.ceil((user.nextTaskAvailableAt - Date.now()) / 1000));
+      const cooldownPill = document.getElementById("cooldownPill");
+      cooldownPill.textContent = waitLeft > 0 ? `Next Task Interval: ${waitLeft}s` : "Ready for Next Task";
+      cooldownPill.className = "pill" + (waitLeft > 0 ? " warn" : "");
 
       const taskList = document.getElementById("taskList");
-      taskList.innerHTML = TASKS.map(t => `
-        <div class="row">
-          <div>
-            <strong>${t.title}</strong>
-            <div class="muted">+${t.pts} pts (${fmtPhpFromPts(t.pts)})</div>
+      taskList.innerHTML = TASKS.map(t => {
+        const done = user.completedTasksToday.includes(t.id);
+        const isRunning = activeTimerTaskId === t.id;
+        let btnLabel = "Start Task (15s)";
+        if (done) btnLabel = "Completed Today";
+        else if (isRunning) btnLabel = `Viewing Sponsor... ${activeTimerLeft}s`;
+        return `
+          <div class="row">
+            <div>
+              <strong>${t.title}</strong>
+              <div class="muted">+${t.pts} pts (${fmtPhpFromPts(t.pts)})</div>
+            </div>
+            <button class="action ${done ? "ghost" : ""}" ${(done || isRunning || user.banned) ? "disabled" : ""} onclick="startSponsorTask('${t.id}')">${btnLabel}</button>
           </div>
-          <button class="action" ${state.banned ? "disabled" : ""} onclick="completeTask('${t.id}')">Complete Task</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
-      document.getElementById("myRefCode").value = state.refCode;
-      if (state.wallet) document.getElementById("walletInput").value = state.wallet;
+      document.getElementById("myRefCode").value = user.refCode;
+      document.getElementById("walletInput").value = user.sim;
 
       const refList = document.getElementById("referralList");
-      if (!state.referrals.length) {
+      if (!user.referrals.length) {
         refList.innerHTML = `<p class="muted">No invited users logged yet.</p>`;
       } else {
-        refList.innerHTML = `<table><thead><tr><th>Invited User</th><th>Pure Task</th><th>Status</th></tr></thead><tbody>` +
-          state.referrals.map(r => `
+        refList.innerHTML = `<table><thead><tr><th>Invited SIM</th><th>Pure Task</th><th>Status</th></tr></thead><tbody>` +
+          user.referrals.map(r => `
             <tr>
               <td>${r.name}</td>
               <td>${fmtPhpFromPts(r.pureTaskPts)} / ₱50.00</td>
@@ -570,17 +787,17 @@
           `).join("") + `</tbody></table>`;
       }
 
-      const winOpen = isCashoutWindowOpen(state);
+      const winOpen = isCashoutWindowOpen();
       const winPill = document.getElementById("windowStatus");
       winPill.textContent = winOpen ? "Window Open (Mon 7–10 AM PHT)" : "Window Closed (Opens Mon 7–10 AM PHT)";
       winPill.className = "pill" + (winOpen ? "" : " warn");
 
       const histEl = document.getElementById("cashoutHistory");
-      if (!state.cashouts.length) {
+      if (!user.cashouts.length) {
         histEl.innerHTML = `<p class="muted">No cashout requests yet.</p>`;
       } else {
         histEl.innerHTML = `<table><thead><tr><th>ID</th><th>Wallet</th><th>Amount</th><th>Status</th><th>Date (PHT)</th></tr></thead><tbody>` +
-          state.cashouts.map(c => `
+          user.cashouts.map(c => `
             <tr>
               <td>${c.id}</td>
               <td>${c.wallet}</td>
@@ -591,15 +808,17 @@
           `).join("") + `</tbody></table>`;
       }
 
-      document.getElementById("cfgCheckinMin").value = state.checkinMinPts;
-      document.getElementById("cfgCheckinMax").value = state.checkinMaxPts;
-      document.getElementById("cfgForceWindow").value = state.forceWindow;
+      document.getElementById("cfgCheckinMin").value = db.settings.checkinMinPts;
+      document.getElementById("cfgCheckinMax").value = db.settings.checkinMaxPts;
+      document.getElementById("cfgCooldownSec").value = db.settings.cooldownSec;
+      document.getElementById("cfgForceWindow").value = db.settings.forceWindow;
+      document.getElementById("cfgDirectLink").value = db.settings.directLink;
 
       const adminQueue = document.getElementById("adminQueue");
-      if (!state.cashouts.length) {
+      if (!user.cashouts.length) {
         adminQueue.innerHTML = `<p class="muted">No pending or processed cashouts in queue.</p>`;
       } else {
-        adminQueue.innerHTML = state.cashouts.map(c => `
+        adminQueue.innerHTML = user.cashouts.map(c => `
           <div class="row">
             <div>
               <strong>${c.id}</strong> • ₱${c.amountPhp.toFixed(2)} • <span class="muted">${c.wallet}</span>
@@ -614,9 +833,16 @@
       }
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+    setInterval(() => {
+      const user = getCurrentUser();
+      if (user && user.nextTaskAvailableAt > Date.now()) {
+        render();
+      }
+    }, 1000);
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
