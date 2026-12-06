@@ -388,6 +388,8 @@
   <script>
     const DB_KEY = "kitahub_ph_v28_db";
     const CLOUD_DOC_ID = "kitahub_ph_main_state";
+    const DEFAULT_SUPABASE_URL = "https://dlvmjmalrjunuuguxfqm.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsdm1qbWFscmp1bnV1Z3V4ZnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzAwNjQsImV4cCI6MjExMjA0NjA2NH0.r3r48L8jiuVGGIkh1V5gFkYjCF-m4AlJg4Es5MRnDME";
     const DAILY_CAP_PTS = 800; // ₱8.00
     const MILESTONE_PTS = 5000; // ₱50.00 pure task
     const INVITED_BONUS_PTS = 300; // ₱3.00
@@ -435,8 +437,8 @@
           forceWindow: "auto",
           telegramUrl: "https://t.me/",
           directLink: "",
-          supabaseUrl: "",
-          supabaseKey: ""
+          supabaseUrl: DEFAULT_SUPABASE_URL,
+          supabaseKey: DEFAULT_SUPABASE_ANON_KEY
         },
         users: {}
       };
@@ -448,6 +450,12 @@
         if (!raw) return defaultDb();
         const parsed = { ...defaultDb(), ...JSON.parse(raw) };
         parsed.settings = { ...defaultDb().settings, ...(parsed.settings || {}) };
+        if (!(parsed.settings.supabaseUrl || "").trim()) {
+          parsed.settings.supabaseUrl = DEFAULT_SUPABASE_URL;
+        }
+        if (!(parsed.settings.supabaseKey || "").trim()) {
+          parsed.settings.supabaseKey = DEFAULT_SUPABASE_ANON_KEY;
+        }
         return parsed;
       } catch {
         return defaultDb();
@@ -456,21 +464,30 @@
 
     let db = loadDb();
 
+    function getSupabaseConfig() {
+      return {
+        url: (db.settings.supabaseUrl || DEFAULT_SUPABASE_URL || "").trim(),
+        anonKey: (db.settings.supabaseKey || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+      };
+    }
+
     function hasCloudConfig() {
-      return Boolean((db.settings.supabaseUrl || "").trim() && (db.settings.supabaseKey || "").trim());
+      const cfg = getSupabaseConfig();
+      return Boolean(cfg.url && cfg.anonKey);
     }
 
     function cloudHeaders() {
-      const key = db.settings.supabaseKey.trim();
+      const { anonKey } = getSupabaseConfig();
       return {
         "Content-Type": "application/json",
-        "apikey": key,
-        "Authorization": "Bearer " + key
+        "apikey": anonKey,
+        "Authorization": "Bearer " + anonKey
       };
     }
 
     function cloudBaseEndpoint() {
-      return db.settings.supabaseUrl.trim().replace(/\/+$/, "") + "/rest/v1/kitahub_state";
+      const { url } = getSupabaseConfig();
+      return url.replace(/\/+$/, "") + "/rest/v1/kitahub_state";
     }
 
     async function pushCloudState() {
@@ -512,6 +529,12 @@
               settings: { ...defaultDb().settings, ...(remote.settings || {}) },
               currentSim: keepSim || remote.currentSim || null
             };
+            if (!(db.settings.supabaseUrl || "").trim()) {
+              db.settings.supabaseUrl = DEFAULT_SUPABASE_URL;
+            }
+            if (!(db.settings.supabaseKey || "").trim()) {
+              db.settings.supabaseKey = DEFAULT_SUPABASE_ANON_KEY;
+            }
             localStorage.setItem(DB_KEY, JSON.stringify(db));
             render();
           }
@@ -660,460 +683,4 @@
         if (hasCloudConfig()) await syncFromCloud(false);
         showToast("Admin Panel unlocked.");
       } else {
-        showToast("Incorrect Admin PIN.");
-      }
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      render();
-      showToast("Admin Panel locked.");
-    }
-
-    function isCashoutWindowOpen() {
-      if (db.settings.forceWindow === "open") return true;
-      if (db.settings.forceWindow === "closed") return false;
-      const pht = getPhtNow();
-      return pht.getDay() === 1 && pht.getHours() >= 7 && pht.getHours() < 10;
-    }
-
-    function checkReferralUnlock(user) {
-      if (!user.referredBySim || user.referralUnlocked) return;
-      if (user.pureTaskPoints >= MILESTONE_PTS && !user.banned) {
-        user.referralUnlocked = true;
-        user.points += INVITED_BONUS_PTS;
-        const inviter = db.users[user.referredBySim];
-        if (inviter && !inviter.banned) {
-          inviter.points += INVITER_BONUS_PTS;
-        }
-        showToast("₱50.00 pure task milestone reached! +₱3.00 referral bonus unlocked.");
-      }
-    }
-
-    function awardPoints(user, pts, isPureTask) {
-      if (user.banned) {
-        showToast("Account is permanently banned.");
-        return 0;
-      }
-      const remainingCap = Math.max(0, DAILY_CAP_PTS - user.dailyEarnedPts);
-      if (remainingCap <= 0) {
-        showToast("Daily limit of ₱8.00 (800 pts) reached for today.");
-        return 0;
-      }
-      const granted = Math.min(pts, remainingCap);
-      user.points += granted;
-      user.dailyEarnedPts += granted;
-      if (isPureTask) {
-        user.pureTaskPoints += granted;
-        checkReferralUnlock(user);
-      }
-      return granted;
-    }
-
-    function claimDailyCheckin() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const today = getPhtDateStr();
-      if (user.lastCheckinDate === today) {
-        showToast("Daily check-in already claimed today (1x per day).");
-        return;
-      }
-      const min = Math.max(1, Number(db.settings.checkinMinPts) || 20);
-      const max = Math.max(min, Number(db.settings.checkinMaxPts) || 40);
-      const roll = Math.floor(Math.random() * (max - min + 1)) + min;
-      const granted = awardPoints(user, roll, true);
-      if (granted > 0) {
-        user.lastCheckinDate = today;
-        saveDb();
-        showToast(`Check-in claimed: +${granted} pts (${fmtPhpFromPts(granted)})`);
-      }
-    }
-
-    function startSponsorTask(taskId) {
-      const user = getCurrentUser();
-      if (!user || user.banned) return;
-      const task = TASKS.find(t => t.id === taskId);
-      if (!task) return;
-
-      if (user.completedTasksToday.includes(taskId)) {
-        showToast("Task already completed today.");
-        return;
-      }
-      if (user.dailyEarnedPts >= DAILY_CAP_PTS) {
-        showToast("Daily cap of ₱8.00 (800 pts) already reached.");
-        return;
-      }
-      const now = Date.now();
-      if (user.nextTaskAvailableAt > now) {
-        const waitLeft = Math.ceil((user.nextTaskAvailableAt - now) / 1000);
-        showToast(`Please wait ${waitLeft}s interval before starting the next task.`);
-        return;
-      }
-      if (activeTimerTaskId) {
-        showToast("Finish the active 15-second sponsor view first.");
-        return;
-      }
-
-      if (db.settings.directLink) {
-        window.open(db.settings.directLink, "_blank", "noopener");
-      }
-
-      activeTimerTaskId = taskId;
-      activeTimerLeft = TASK_TIMER_SEC;
-      render();
-
-      clearInterval(timerHandle);
-      timerHandle = setInterval(() => {
-        activeTimerLeft -= 1;
-        if (activeTimerLeft <= 0) {
-          clearInterval(timerHandle);
-          activeTimerTaskId = null;
-          const granted = awardPoints(user, task.pts, true);
-          user.completedTasksToday.push(taskId);
-          user.nextTaskAvailableAt = Date.now() + (Number(db.settings.cooldownSec) || 0) * 1000;
-          saveDb();
-          if (granted > 0) {
-            showToast(`Task verified: +${granted} pts (${fmtPhpFromPts(granted)})`);
-          }
-        } else {
-          render();
-        }
-      }, 1000);
-    }
-
-    function submitCashout() {
-      const user = getCurrentUser();
-      if (!user) return;
-      if (user.banned) {
-        showToast("Account is permanently banned.");
-        return;
-      }
-      if (!isCashoutWindowOpen()) {
-        showToast("Cashout window is open Monday, 7:00 AM – 10:00 AM (PHT).");
-        return;
-      }
-      const amountPhp = Math.floor(Number(document.getElementById("cashoutAmount").value) || 0);
-      const balancePhp = user.points / 100;
-      const requiredTotalPhp = amountPhp + RETAIN_PHP;
-
-      if (amountPhp < MIN_CASHOUT_PHP) {
-        showToast(`Minimum cashout is ₱${MIN_CASHOUT_PHP.toFixed(2)}.`);
-        return;
-      }
-      if (balancePhp < requiredTotalPhp) {
-        showToast(`Need at least ₱${requiredTotalPhp.toFixed(2)} balance (₱${amountPhp} cashout + ₱${RETAIN_PHP} retained).`);
-        return;
-      }
-
-      user.points -= amountPhp * 100;
-      user.cashouts.unshift({
-        id: "CO-" + Date.now().toString().slice(-6),
-        sim: user.sim,
-        name: user.name,
-        amountPhp,
-        status: "48h Audit Hold",
-        createdAt: getPhtNow().toLocaleString("en-PH", { timeZone: "Asia/Manila" })
-      });
-      saveDb();
-      showToast(`Cashout of ₱${amountPhp.toFixed(2)} submitted to ${user.sim} (48h audit hold).`);
-    }
-
-    function setCashoutStatus(sim, id, nextStatus) {
-      const target = db.users[sim];
-      if (!target) return;
-      const item = target.cashouts.find(c => c.id === id);
-      if (!item) return;
-      if (nextStatus === "Rejected" && item.status !== "Rejected") {
-        target.points += item.amountPhp * 100;
-      }
-      item.status = nextStatus;
-      saveDb();
-      showToast(`${id} (${sim}) marked as ${nextStatus}.`);
-    }
-
-    function adminWarnUser(sim) {
-      const target = db.users[sim];
-      if (!target || target.banned) return;
-      target.warnings += 1;
-      if (target.warnings >= 2) {
-        target.banned = true;
-        showToast(`${target.name} (${sim}) reached 2 warnings: Permanent Ban.`);
-      } else {
-        showToast(`Warning ${target.warnings}/2 issued to ${target.name} (${sim}).`);
-      }
-      saveDb();
-    }
-
-    function adminToggleBan(sim) {
-      const target = db.users[sim];
-      if (!target) return;
-      target.banned = !target.banned;
-      if (!target.banned) target.warnings = 0;
-      saveDb();
-      showToast(`${target.name} (${sim}) is now ${target.banned ? "BANNED" : "ACTIVE"}.`);
-    }
-
-    function adminResetDaily(sim) {
-      const target = db.users[sim];
-      if (!target) return;
-      target.dailyEarnedPts = 0;
-      target.completedTasksToday = [];
-      target.lastCheckinDate = "";
-      target.nextTaskAvailableAt = 0;
-      saveDb();
-      showToast(`Reset daily cap and tasks for ${target.name} (${sim}).`);
-    }
-
-    function exportMembersCsv() {
-      const rows = [["Name", "SIM", "Today_PHP", "Total_Balance_PHP", "Pure_Task_PHP", "Warnings", "Status"]];
-      Object.values(db.users).forEach(u => {
-        normalizeUserDay(u);
-        const status = u.banned ? "BANNED" : u.warnings > 0 ? "WARNING" : "GOOD";
-        rows.push([
-          `"${u.name.replace(/"/g, '""')}"`,
-          u.sim,
-          (u.dailyEarnedPts / 100).toFixed(2),
-          (u.points / 100).toFixed(2),
-          (u.pureTaskPoints / 100).toFixed(2),
-          u.warnings,
-          status
-        ]);
-      });
-      const csv = rows.map(r => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kitahub-members-${getPhtDateStr()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function saveAdminSettings() {
-      db.settings.checkinMinPts = Math.max(1, Number(document.getElementById("cfgCheckinMin").value) || 20);
-      db.settings.checkinMaxPts = Math.max(db.settings.checkinMinPts, Number(document.getElementById("cfgCheckinMax").value) || 40);
-      db.settings.cooldownSec = Math.max(0, Number(document.getElementById("cfgCooldownSec").value) || 0);
-      db.settings.adminPin = (document.getElementById("cfgAdminPin").value || "1234").trim();
-      db.settings.forceWindow = document.getElementById("cfgForceWindow").value;
-      db.settings.telegramUrl = (document.getElementById("cfgTelegramUrl").value || "https://t.me/").trim();
-      db.settings.directLink = document.getElementById("cfgDirectLink").value.trim();
-      db.settings.supabaseUrl = document.getElementById("cfgSupabaseUrl").value.trim();
-      db.settings.supabaseKey = document.getElementById("cfgSupabaseKey").value.trim();
-      saveDb();
-      showToast("All settings saved.");
-    }
-
-    function render() {
-      const user = getCurrentUser();
-      const headerControls = document.getElementById("headerControls");
-      const authView = document.getElementById("authView");
-      const appView = document.getElementById("appView");
-
-      if (!user) {
-        authView.style.display = "block";
-        appView.style.display = "none";
-        headerControls.innerHTML = `<span class="pill">1 SIM = 1 Account = 1 Wallet</span>`;
-        return;
-      }
-
-      authView.style.display = "none";
-      appView.style.display = "block";
-      headerControls.innerHTML = `
-        <span class="pill">${user.name} • ${user.sim}</span>
-        <button class="action ghost" onclick="logoutUser()">Logout</button>
-      `;
-
-      const tgUrl = db.settings.telegramUrl || "https://t.me/";
-      document.getElementById("dashTgLink").href = tgUrl;
-      document.getElementById("rulesTgLink").href = tgUrl;
-
-      const balPhp = user.points / 100;
-      document.getElementById("statBalance").textContent = "₱" + balPhp.toFixed(2);
-      document.getElementById("statPoints").textContent = `${user.points} pts (100 pts = ₱1.00)`;
-      document.getElementById("statDaily").textContent = `${fmtPhpFromPts(user.dailyEarnedPts)} / ₱8.00`;
-      document.getElementById("dailyBar").style.width = Math.min(100, (user.dailyEarnedPts / DAILY_CAP_PTS) * 100) + "%";
-      document.getElementById("statPureTask").textContent = fmtPhpFromPts(user.pureTaskPoints);
-      document.getElementById("overviewSim").textContent = user.sim;
-
-      const statusEl = document.getElementById("statStatus");
-      if (user.banned) {
-        statusEl.textContent = "BANNED";
-        statusEl.style.color = "var(--danger)";
-      } else if (user.warnings > 0) {
-        statusEl.textContent = "WARNING";
-        statusEl.style.color = "var(--warn)";
-      } else {
-        statusEl.textContent = "GOOD";
-        statusEl.style.color = "var(--accent)";
-      }
-      document.getElementById("statWarnings").textContent = `Warnings: ${user.warnings} / 2`;
-
-      const today = getPhtDateStr();
-      const checkinDone = user.lastCheckinDate === today;
-      const checkinBtn = document.getElementById("checkinBtn");
-      checkinBtn.disabled = checkinDone || user.banned;
-      checkinBtn.textContent = checkinDone ? "Claimed Today" : "Claim Daily Check-In";
-      document.getElementById("checkinDesc").textContent =
-        `1x per day • Assorted ${db.settings.checkinMinPts}–${db.settings.checkinMaxPts} pts (${fmtPhpFromPts(db.settings.checkinMinPts)}–${fmtPhpFromPts(db.settings.checkinMaxPts)}) inside ₱8.00 daily cap`;
-
-      const waitLeft = Math.max(0, Math.ceil((user.nextTaskAvailableAt - Date.now()) / 1000));
-      const cooldownPill = document.getElementById("cooldownPill");
-      cooldownPill.textContent = waitLeft > 0 ? `Next Task Interval: ${waitLeft}s` : "Ready for Next Task";
-      cooldownPill.className = "pill" + (waitLeft > 0 ? " warn" : "");
-
-      const taskList = document.getElementById("taskList");
-      taskList.innerHTML = TASKS.map(t => {
-        const done = user.completedTasksToday.includes(t.id);
-        const isRunning = activeTimerTaskId === t.id;
-        let btnLabel = "Start Task (15s)";
-        if (done) btnLabel = "Completed Today";
-        else if (isRunning) btnLabel = `Viewing Sponsor... ${activeTimerLeft}s`;
-        return `
-          <div class="row">
-            <div>
-              <strong>${t.title}</strong>
-              <div class="muted">+${t.pts} pts (${fmtPhpFromPts(t.pts)})</div>
-            </div>
-            <button class="action ${done ? "ghost" : ""}" ${(done || isRunning || user.banned) ? "disabled" : ""} onclick="startSponsorTask('${t.id}')">${btnLabel}</button>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("myRefCode").value = user.refCode;
-      document.getElementById("walletInput").value = user.sim;
-
-      const invitedUsers = Object.values(db.users).filter(u => u.referredBySim === user.sim);
-      const refList = document.getElementById("referralList");
-      if (!invitedUsers.length) {
-        refList.innerHTML = `<p class="muted">No invited SIM accounts registered using your code yet.</p>`;
-      } else {
-        refList.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Invited Member</th><th>SIM</th><th>Pure Task</th><th>Status</th></tr></thead><tbody>` +
-          invitedUsers.map(r => `
-            <tr>
-              <td>${r.name}</td>
-              <td>${r.sim}</td>
-              <td>${fmtPhpFromPts(r.pureTaskPoints)} / ₱50.00</td>
-              <td><span class="pill ${r.referralUnlocked ? "" : "warn"}">${r.referralUnlocked ? "Unlocked (+₱5 / +₱3)" : "In Progress"}</span></td>
-            </tr>
-          `).join("") + `</tbody></table></div>`;
-      }
-
-      const winOpen = isCashoutWindowOpen();
-      const winPill = document.getElementById("windowStatus");
-      winPill.textContent = winOpen ? "Window Open (Mon 7–10 AM PHT)" : "Window Closed (Opens Mon 7–10 AM PHT)";
-      winPill.className = "pill" + (winOpen ? "" : " warn");
-
-      const histEl = document.getElementById("cashoutHistory");
-      if (!user.cashouts.length) {
-        histEl.innerHTML = `<p class="muted">No cashout requests yet.</p>`;
-      } else {
-        histEl.innerHTML = `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Wallet</th><th>Amount</th><th>Status</th><th>Date (PHT)</th></tr></thead><tbody>` +
-          user.cashouts.map(c => `
-            <tr>
-              <td>${c.id}</td>
-              <td>${c.sim}</td>
-              <td>₱${c.amountPhp.toFixed(2)}</td>
-              <td><span class="pill ${c.status === "Approved" ? "" : c.status === "Rejected" ? "danger" : "warn"}">${c.status}</span></td>
-              <td class="muted">${c.createdAt}</td>
-            </tr>
-          `).join("") + `</tbody></table></div>`;
-      }
-
-      document.getElementById("adminLockBox").style.display = adminUnlocked ? "none" : "block";
-      document.getElementById("adminContent").style.display = adminUnlocked ? "block" : "none";
-
-      if (adminUnlocked) {
-        const allUsers = Object.values(db.users).map(normalizeUserDay);
-        const totalTodayPts = allUsers.reduce((acc, u) => acc + u.dailyEarnedPts, 0);
-        const totalLiabilityPts = allUsers.reduce((acc, u) => acc + u.points, 0);
-        const allCashouts = allUsers.flatMap(u => u.cashouts);
-        const pendingCount = allCashouts.filter(c => c.status === "48h Audit Hold").length;
-
-        document.getElementById("cloudStatusText").textContent = hasCloudConfig()
-          ? "Mode: Supabase Cloud Sync Active (Multi-device ready)"
-          : "Mode: Local Browser Only (Add Supabase URL & Anon Key below for cloud sync)";
-
-        document.getElementById("admTotalMembers").textContent = allUsers.length;
-        document.getElementById("admTotalTodayPhp").textContent = fmtPhpFromPts(totalTodayPts);
-        document.getElementById("admTotalLiabilityPhp").textContent = fmtPhpFromPts(totalLiabilityPts);
-        document.getElementById("admPendingCashouts").textContent = pendingCount;
-
-        const membersTable = document.getElementById("adminMembersTable");
-        if (!allUsers.length) {
-          membersTable.innerHTML = `<p class="muted">No registered members yet.</p>`;
-        } else {
-          membersTable.innerHTML = `<table><thead><tr><th>Member Name</th><th>SIM / Wallet</th><th>Today's Earnings</th><th>Total Balance</th><th>Pure Task</th><th>Standing</th><th>Actions</th></tr></thead><tbody>` +
-            allUsers.map(u => {
-              const stClass = u.banned ? "danger" : u.warnings > 0 ? "warn" : "";
-              const stText = u.banned ? "BANNED" : u.warnings > 0 ? `WARN (${u.warnings}/2)` : "GOOD";
-              return `
-                <tr>
-                  <td><strong>${u.name}</strong></td>
-                  <td>${u.sim}</td>
-                  <td><strong>${fmtPhpFromPts(u.dailyEarnedPts)}</strong> / ₱8.00 <span class="muted">(${u.dailyEarnedPts} pts)</span></td>
-                  <td>${fmtPhpFromPts(u.points)}</td>
-                  <td>${fmtPhpFromPts(u.pureTaskPoints)}</td>
-                  <td><span class="pill ${stClass}">${stText}</span></td>
-                  <td style="white-space:nowrap;">
-                    <button class="action warn sm" onclick="adminWarnUser('${u.sim}')" ${u.banned ? "disabled" : ""}>Warn</button>
-                    <button class="action ${u.banned ? "green" : "danger"} sm" onclick="adminToggleBan('${u.sim}')">${u.banned ? "Unban" : "Ban"}</button>
-                    <button class="action ghost sm" onclick="adminResetDaily('${u.sim}')">Reset Day</button>
-                  </td>
-                </tr>
-              `;
-            }).join("") + `</tbody></table>`;
-        }
-
-        document.getElementById("cfgCheckinMin").value = db.settings.checkinMinPts;
-        document.getElementById("cfgCheckinMax").value = db.settings.checkinMaxPts;
-        document.getElementById("cfgCooldownSec").value = db.settings.cooldownSec;
-        document.getElementById("cfgAdminPin").value = db.settings.adminPin;
-        document.getElementById("cfgForceWindow").value = db.settings.forceWindow;
-        document.getElementById("cfgTelegramUrl").value = db.settings.telegramUrl;
-        document.getElementById("cfgDirectLink").value = db.settings.directLink;
-        document.getElementById("cfgSupabaseUrl").value = db.settings.supabaseUrl;
-        document.getElementById("cfgSupabaseKey").value = db.settings.supabaseKey;
-
-        const adminQueue = document.getElementById("adminQueue");
-        if (!allCashouts.length) {
-          adminQueue.innerHTML = `<p class="muted">No cashout requests across all members.</p>`;
-        } else {
-          adminQueue.innerHTML = allCashouts.map(c => `
-            <div class="row">
-              <div>
-                <strong>${c.id}</strong> • ${c.name} (${c.sim}) • <strong>₱${c.amountPhp.toFixed(2)}</strong>
-                <div><span class="pill ${c.status === "Approved" ? "" : c.status === "Rejected" ? "danger" : "warn"}">${c.status}</span> <span class="muted">${c.createdAt}</span></div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button class="action green sm" onclick="setCashoutStatus('${c.sim}', '${c.id}', 'Approved')">Approve</button>
-                <button class="action danger sm" onclick="setCashoutStatus('${c.sim}', '${c.id}', 'Rejected')">Reject &amp; Refund</button>
-              </div>
-            </div>
-          `).join("");
-        }
-      }
-    }
-
-    setInterval(() => {
-      const user = getCurrentUser();
-      if (user && user.nextTaskAvailableAt > Date.now()) {
-        render();
-      }
-    }, 1000);
-
-    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    render();
-    if (hasCloudConfig()) {
-      syncFromCloud(false);
-    }
-  </script>
-</body>
-</html>
+        showToast("Incorrect
